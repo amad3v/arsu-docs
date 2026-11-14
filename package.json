@@ -11,8 +11,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "typecheck": "astro check",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "lint": "astro sync && eslint .",
+    "lint:fix": "astro sync && eslint . --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "screenshots": "node scripts/screenshots/run.ts"

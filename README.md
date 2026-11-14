@@ -29,7 +29,7 @@ pnpm lint && pnpm fmt:check && pnpm check && pnpm build
 | `src/lib/site.ts`          | The site's URL, the app's version, project links                                                        |
 | `src/assets/screenshots/`  | The app's screenshots, made by `scripts/screenshots` (see its README)                                   |
 | `scripts/og/`              | The link-preview image, `public/og.png`                                                                 |
-| `public/_headers`          | Cloudflare Pages response headers                                                                       |
+| `public/_headers`          | Cloudflare response headers                                                                             |
 
 ## Screenshots
 
