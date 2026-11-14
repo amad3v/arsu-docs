@@ -5,7 +5,8 @@ import { homeCopy } from '@i18n/home';
 import { useTranslations } from '@i18n/ui';
 import Page from '@layouts/Page.astro';
 import { docHref } from '@lib/docs';
-import { APP_NAME, APP_VERSION, REPO_URL, SITE_URL } from '@lib/site';
+import { latestRelease } from '@lib/release';
+import { APP_NAME, REPO_URL, SITE_URL } from '@lib/site';
 
 import type { Locale } from '@i18n/config';
 
@@ -16,6 +17,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const copy = homeCopy(locale);
+const release = await latestRelease();
 
 /** Site paths in the copy are written for the default language. */
 const href = (path: string): string => (path.startsWith('/') ? localePath(locale, path) : path);
@@ -29,7 +31,7 @@ const jsonLd = [
     url: SITE_URL,
     applicationCategory: 'SecurityApplication',
     operatingSystem: 'Linux, Android 8.0+',
-    softwareVersion: APP_VERSION,
+    softwareVersion: release.version,
     license: 'https://opensource.org/licenses/MIT',
     downloadUrl: `${REPO_URL}/releases/latest`,
     codeRepository: REPO_URL,
@@ -72,7 +74,7 @@ const jsonLd = [
             {t('home.cta.manual')}
           </a>
         </div>
-        <p class="subtle mt-4">{t('home.free')} · v{APP_VERSION}</p>
+        <p class="subtle mt-4">{t('home.free')} · v{release.version}</p>
       </div>
       <HeroShot scene="dashboard" alt={copy.shotAlt} />
     </section>
@@ -102,13 +104,13 @@ const jsonLd = [
         <div class="mx-auto mt-10 gap-4 grid max-w-4xl md:grid-cols-2">
           {
             copy.platforms.map((p) => (
-              <div class="p-6 border border-border rounded-xl bg-bg-app">
+              <div class="p-6 border border-border rounded-xl bg-bg-app flex flex-col">
                 <div class="flex gap-3 items-center">
                   <i class={`${p.icon} size-8`} aria-hidden="true" />
                   <h3 class="text-xl font-semibold">{p.name}</h3>
                 </div>
                 <p class="text-text-muted mt-3">{p.body}</p>
-                <ul class="mt-5 flex flex-wrap gap-2">
+                <ul class="mt-auto pt-5 flex flex-wrap gap-2">
                   {p.links.map((l, i) => (
                     <li>
                       <a href={href(l.href)} class={i === 0 ? 'btn-primary' : 'btn'}>

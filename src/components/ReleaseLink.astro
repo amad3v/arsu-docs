@@ -1,0 +1,27 @@
+---
+// A link to a file of Arsu's latest release (see lib/release.ts), for the
+// manual: <ReleaseLink asset="apk">download the APK</ReleaseLink>.
+// asset="version" prints the version itself ("version 1.2.3"), with no link.
+import { latestRelease } from '@lib/release';
+
+import type { Release } from '@lib/release';
+
+interface Props {
+  asset: 'apk' | 'deb' | 'rpm' | 'sums' | 'sumsSignature' | 'page' | 'version';
+}
+
+const release: Release = await latestRelease();
+const { asset } = Astro.props;
+const href = asset === 'page' ? release.pageUrl : asset === 'version' ? null : release[asset];
+---
+
+{
+  href === null ? (
+    <>version {release.version}</>
+  ) : (
+    // A file downloads in place: a new tab would only flash open and close.
+    <a href={href} target={asset === 'page' ? undefined : '_self'}>
+      <slot />
+    </a>
+  )
+}

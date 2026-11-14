@@ -7,6 +7,7 @@ import '../styles/motion.css';
 import '../styles/global.css';
 
 import { DEFAULT_LOCALE, LOCALE_CODES, LOCALES, localePath, stripLocale } from '@i18n/config';
+import Lightbox from '@cpt/Lightbox.astro';
 import { useTranslations } from '@i18n/ui';
 
 import type { Locale } from '@i18n/config';
@@ -112,5 +113,6 @@ const structured = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : 
       {t('nav.skip')}
     </a>
     <slot />
+    <Lightbox locale={locale} />
   </body>
 </html>

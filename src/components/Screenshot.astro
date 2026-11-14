@@ -1,8 +1,9 @@
 ---
 // A screen of the app, as scripts/screenshots captured it: the phone's and
 // the computer's side by side (stacked on a phone), each in the theme the page
-// is showing. Images are resized and converted at build time.
-import { Image } from 'astro:assets';
+// is showing. Images are resized and converted at build time; a click shows
+// one full size (Lightbox.astro).
+import { getImage, Image } from 'astro:assets';
 
 import { useTranslations } from '@i18n/ui';
 
@@ -32,15 +33,27 @@ function shot(platform: Platform, theme: 'light' | 'dark'): ImageMetadata | unde
   return files[`/src/assets/screenshots/${platform}/${theme}/${scene}.png`]?.default;
 }
 
-const platforms = (['phone', 'desktop'] as const)
-  .filter((p) => only === undefined || only === p)
-  .map((platform) => ({
-    platform,
-    light: shot(platform, 'light'),
-    dark: shot(platform, 'dark'),
-    caption: platform === 'phone' ? t('shot.phone') : t('shot.desktop'),
-  }))
-  .filter((p) => p.light !== undefined || p.dark !== undefined);
+/** One theme's image, with the full-size version the preview shows. */
+async function variant(
+  meta: ImageMetadata | undefined,
+): Promise<{ meta: ImageMetadata; full: string } | undefined> {
+  if (meta === undefined) return undefined;
+  const full = await getImage({ src: meta, format: 'webp' });
+  return { meta, full: full.src };
+}
+
+const platforms = (
+  await Promise.all(
+    (['phone', 'desktop'] as const)
+      .filter((p) => only === undefined || only === p)
+      .map(async (platform) => ({
+        platform,
+        light: await variant(shot(platform, 'light')),
+        dark: await variant(shot(platform, 'dark')),
+        caption: platform === 'phone' ? t('shot.phone') : t('shot.desktop'),
+      })),
+  )
+).filter((p) => p.light !== undefined || p.dark !== undefined);
 
 if (platforms.length === 0 && import.meta.env.PROD) {
   console.warn(`Screenshot: no image for the scene "${scene}"`);
@@ -63,27 +76,34 @@ if (platforms.length === 0 && import.meta.env.PROD) {
               platform === 'phone' ? 'rounded-[1.75rem] border-4' : 'rounded-xl',
             ]}
           >
-            {light && (
-              <Image
-                src={light}
-                alt={alt}
-                widths={platform === 'phone' ? [240, 480] : [480, 960, 1440]}
-                sizes={platform === 'phone' ? '(min-width: 40rem) 208px, 240px' : '(min-width: 64rem) 640px, 100vw'}
-                class:list={['block h-auto w-full', dark && 'dark:hidden']}
-                loading="lazy"
-                decoding="async"
-              />
-            )}
-            {dark && (
-              <Image
-                src={dark}
-                alt={alt}
-                widths={platform === 'phone' ? [240, 480] : [480, 960, 1440]}
-                sizes={platform === 'phone' ? '(min-width: 40rem) 208px, 240px' : '(min-width: 64rem) 640px, 100vw'}
-                class:list={['h-auto w-full', light ? 'hidden dark:block' : 'block']}
-                loading="lazy"
-                decoding="async"
-              />
+            {[light, dark].map(
+              (v, i) =>
+                v && (
+                  <a
+                    href={v.full}
+                    data-zoom
+                    title={t('zoom.open')}
+                    class:list={
+                      i === 0
+                        ? ['block', dark && 'dark:hidden']
+                        : [light ? 'hidden dark:block' : 'block']
+                    }
+                  >
+                    <Image
+                      src={v.meta}
+                      alt={alt}
+                      widths={platform === 'phone' ? [240, 480] : [480, 960, 1440]}
+                      sizes={
+                        platform === 'phone'
+                          ? '(min-width: 40rem) 208px, 240px'
+                          : '(min-width: 64rem) 640px, 100vw'
+                      }
+                      class="h-auto w-full block"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </a>
+                ),
             )}
           </div>
           {platforms.length > 1 && <figcaption class="subtle">{caption}</figcaption>}

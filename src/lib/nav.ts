@@ -28,6 +28,7 @@ export async function siteNav(locale: Locale, currentPath: string): Promise<Site
   return {
     top: [
       link(localePath(locale, '/'), t('nav.home')),
+      link(localePath(locale, '/docs/'), t('nav.docs')),
       link(docHref(locale, 'install'), t('nav.download')),
     ],
     groups: SECTIONS.map((section) => ({

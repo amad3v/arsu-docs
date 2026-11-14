@@ -162,7 +162,12 @@ export default [
       settings: {
         // Vite virtual modules (no file on disk) — declare them as core modules
         // so `no-unresolved` does not flag them. UnoCSS injects this at build time.
-        'import-x/core-modules': ['virtual:uno.css', 'astro:content', 'astro:assets'],
+        'import-x/core-modules': [
+          'virtual:uno.css',
+          'astro:content',
+          'astro:assets',
+          'astro:middleware',
+        ],
         // resolver-next: the modern flat-config resolver API (import-x >= 4.5).
         // Pointed at the app project, which owns the `paths` aliases.
         'import-x/resolver-next': [

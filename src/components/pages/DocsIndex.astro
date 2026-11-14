@@ -1,0 +1,55 @@
+---
+// The manual's contents: every page, by section, with what it covers.
+import { localePath } from '@i18n/config';
+import { useTranslations } from '@i18n/ui';
+import Page from '@layouts/Page.astro';
+import { docHref, docPages, SECTIONS } from '@lib/docs';
+
+import type { Locale } from '@i18n/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const pages = await docPages(locale);
+const groups = SECTIONS.map((section) => ({
+  label: t(section.label),
+  pages: pages.filter((page) => page.entry.data.section === section.id),
+})).filter((group) => group.pages.length > 0);
+---
+
+<Page locale={locale} title={t('docs.indexTitle')} description={t('docs.indexLead')}>
+  <main id="content" class="page-x py-10 flex-1 lg:py-14" tabindex="-1">
+    <div class="mx-auto max-w-4xl">
+      <h1 class="text-3xl tracking-tight font-bold sm:text-4xl">{t('docs.indexTitle')}</h1>
+      <p class="text-lg text-text-muted mt-3">{t('docs.indexLead')}</p>
+      {
+        groups.map((group) => (
+          <section class="mt-10">
+            <h2 class="text-sm text-text-muted tracking-wide font-semibold uppercase">
+              {group.label}
+            </h2>
+            <ul class="mt-3 gap-3 grid sm:grid-cols-2">
+              {group.pages.map((page) => (
+                <li class="flex">
+                  <a
+                    href={docHref(locale, page.slug)}
+                    class="card pressable flex-1 focus-visible:border-focus hover:border-border-strong"
+                  >
+                    <span class="font-semibold block">{page.entry.data.title}</span>
+                    <span class="subtle mt-1 block">{page.entry.data.description}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      <p class="mt-10">
+        <a href={localePath(locale, '/')} class="subtle hover:text-text">← {t('nav.home')}</a>
+      </p>
+    </div>
+  </main>
+</Page>

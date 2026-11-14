@@ -5,6 +5,9 @@ section: start
 order: 1
 ---
 
+import ReleaseLink from '@cpt/ReleaseLink.astro';
+import Tabs from '@cpt/Tabs';
+
 Arsu runs on the Linux desktop and on Android phones. It's free, and every release is signed, so you can check that what you downloaded is what was published.
 
 ## Linux
@@ -16,13 +19,32 @@ Arsu is on the AUR in two packages, both checked against the signing key:
 - [`arsu`](https://aur.archlinux.org/packages/arsu) builds it from the signed release tag.
 - [`arsu-bin`](https://aur.archlinux.org/packages/arsu-bin) installs the released binary, so there is nothing to compile.
 
+<Tabs client:visible label="AUR helper" tabs={{ yay: 'yay', paru: 'paru' }}>
+<div slot="yay">
+
 ```sh
-yay -S arsu   # or arsu-bin; any AUR helper works, or git clone + makepkg
+yay -S arsu
+# Or
+yay -S arsu-bin
 ```
+
+</div>
+<div slot="paru">
+
+```sh
+paru -S arsu
+# Or
+paru -S arsu-bin
+```
+
+</div>
+</Tabs>
+
+Any other AUR helper works too, or `git clone` and `makepkg`.
 
 ### Debian, Ubuntu, Fedora, openSUSE
 
-Download the package for your distribution from the [latest release](https://github.com/amad3v/arsu/releases/latest), along with `SHA256SUMS` and `SHA256SUMS.asc`. Then check it and install it:
+Download the package for your distribution, <ReleaseLink asset="deb">the `.deb`</ReleaseLink> or <ReleaseLink asset="rpm">the `.rpm`</ReleaseLink>, along with <ReleaseLink asset="sums">`SHA256SUMS`</ReleaseLink> and <ReleaseLink asset="sumsSignature">`SHA256SUMS.asc`</ReleaseLink>, from the <ReleaseLink asset="page">latest release</ReleaseLink>. Then check it and install it:
 
 ```sh
 # The signing key, once
@@ -33,10 +55,10 @@ gpg --verify SHA256SUMS.asc SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 
 # Debian, Ubuntu and derivatives
-sudo apt install ./arsu_1.2.3_amd64.deb
+sudo apt install ./arsu_*_amd64.deb
 
 # Fedora, openSUSE and other RPM-based distributions
-sudo dnf install ./arsu-1.2.3-1.x86_64.rpm
+sudo dnf install ./arsu-*.x86_64.rpm
 ```
 
 `gpg --verify` must report a good signature from Mohamed Jouini, with the key fingerprint:
@@ -53,7 +75,7 @@ Arsu needs **Android 8.0 or later**, with an up-to-date **Android System WebView
 
 ### From the releases
 
-1. On your phone, open the [latest release](https://github.com/amad3v/arsu/releases/latest) and download `arsu-<version>.apk`.
+1. On your phone, <ReleaseLink asset="apk">download the latest APK</ReleaseLink> (<ReleaseLink asset="version" />).
 2. Open the file. Android asks you to allow installing apps from your browser or file manager the first time: allow it, then install.
 
 ### With Obtainium

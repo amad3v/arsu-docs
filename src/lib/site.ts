@@ -1,5 +1,4 @@
-// Facts about Arsu and the site, used across pages. Update `APP_VERSION` with
-// each release of the app.
+// Facts about Arsu and the site, used across pages.
 
 /** Where the site lives. Change it here, and only here, when it moves to its own domain. */
 export const SITE_URL = 'https://arsu.amad3v.workers.dev';
@@ -7,6 +6,10 @@ export const SITE_URL = 'https://arsu.amad3v.workers.dev';
 /** The product the site documents, as structured data names it. */
 export const APP_NAME = 'Arsu';
 
+/**
+ * Only a fallback: the build reads the latest release's version from GitHub
+ * (see release.ts). Keep it roughly current for offline builds.
+ */
 export const APP_VERSION = '1.2.3';
 
 export const REPO_URL = 'https://github.com/amad3v/arsu';

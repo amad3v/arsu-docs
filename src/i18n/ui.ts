@@ -23,6 +23,7 @@ const en = {
   'nav.next': 'Next',
   'nav.language': 'Language',
   'nav.editPage': 'Edit this page',
+  'nav.newTab': '(opens in a new tab)',
 
   'theme.label': 'Theme',
   'theme.system': 'System',
@@ -36,6 +37,8 @@ const en = {
   'shot.phone': 'On Android',
   'shot.desktop': 'On Linux',
 
+  'docs.indexTitle': 'The Arsu manual',
+  'docs.indexLead': 'Everything Arsu does, and how: from installing it to syncing your devices.',
   'docs.untranslated': 'This page is not translated yet; here it is in English.',
 
   'home.cta.download': 'Download Arsu',
@@ -44,6 +47,10 @@ const en = {
 
   'footer.license': 'Arsu is free software under the MIT licence.',
   'footer.privacy': 'This site sets no cookies and tracks nobody.',
+
+  'zoom.label': 'Screenshot, full size',
+  'zoom.close': 'Close',
+  'zoom.open': 'Show it full size',
 
   'notFound.title': 'Page not found',
   'notFound.body': 'There is no page at this address. It may have moved.',
