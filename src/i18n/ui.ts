@@ -9,7 +9,8 @@ const en = {
   'site.name': 'Arsu',
   'site.tagline': 'Offline two-factor authenticator for Linux and Android',
   'site.description':
-    'Arsu is a free, open-source TOTP/HOTP authenticator for Linux and Android. Your two-factor codes stay in an encrypted vault on your device: no account, no cloud, no network.',
+    // Search results show about 160 characters of it: keep it under that.
+    'Free, open-source TOTP/HOTP authenticator for Linux and Android. Your two-factor codes stay in an encrypted vault on your device: no account, no cloud.',
 
   'nav.home': 'Home',
   'nav.docs': 'Manual',
