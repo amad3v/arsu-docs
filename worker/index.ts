@@ -3,7 +3,8 @@
 // `run_worker_first` in wrangler.jsonc):
 //
 //   GET /api/release.json → Arsu's latest release, from GitHub, cached for
-//   ten minutes. Pages read it to show the current version and download
+//   ten minutes; when GitHub refuses (its anonymous rate limit is per IP, and
+//   Cloudflare's IPs are shared), the last good answer, kept for a day. Pages read it to show the current version and download
 //   links without a rebuild, and visitors never contact GitHub themselves.
 //
 //   GET /google<token>.html → Google Search Console's verification file
@@ -37,6 +38,9 @@ const GOOGLE_VERIFICATION = /^\/google[0-9a-f]+\.html$/;
 /** How long an answer is reused, at Cloudflare and in browsers. */
 const CACHE_SECONDS = 600;
 
+/** How long the last good answer is kept, for when GitHub refuses. */
+const STALE_SECONDS = 86_400;
+
 function json(body: unknown, status: number, maxAge: number): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -51,6 +55,7 @@ function json(body: unknown, status: number, maxAge: number): Response {
 async function release(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const cache = caches.default;
   const key = new Request(new URL(RELEASE_ENDPOINT, request.url).href);
+  const staleKey = new Request(new URL(`${RELEASE_ENDPOINT}?last-good`, request.url).href);
   const hit = await cache.match(key);
   if (hit !== undefined) return hit;
 
@@ -60,9 +65,20 @@ async function release(request: Request, env: Env, ctx: ExecutionContext): Promi
     const parsed = parseRelease(await answer.json());
     if (parsed === null) throw new Error('GitHub’s answer is not a release');
     const response = json(parsed, 200, CACHE_SECONDS);
-    ctx.waitUntil(cache.put(key, response.clone()));
+    ctx.waitUntil(
+      Promise.all([
+        cache.put(key, response.clone()),
+        cache.put(staleKey, json(parsed, 200, STALE_SECONDS)),
+      ]),
+    );
     return response;
   } catch {
+    const stale = await cache.match(staleKey);
+    if (stale !== undefined) {
+      // Served briefly, so the next visit asks GitHub again.
+      const body: unknown = await stale.json();
+      return json(body, 200, 60);
+    }
     // Pages keep the release they were built with.
     return json({ error: 'release unavailable' }, 502, 60);
   }
