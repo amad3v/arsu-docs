@@ -44,6 +44,8 @@ import tseslint from 'typescript-eslint';
 const appFiles = ['src/**/*.{ts,tsx}'];
 /** Root build/tool configs and scripts (Node). */
 const configFiles = ['*.config.{ts,mts}', 'scripts/**/*.ts'];
+/** The site's Worker (Cloudflare's runtime: web APIs, no DOM, no Node). */
+const workerFiles = ['worker/**/*.ts'];
 
 export default [
   ...defineConfig(
@@ -57,7 +59,7 @@ export default [
     // (`tsconfig.app.json` for src, `tsconfig.node.json` for root configs).
     // Docs: https://typescript-eslint.io/getting-started/typed-linting
     {
-      files: [...appFiles, ...configFiles],
+      files: [...appFiles, ...configFiles, ...workerFiles],
       extends: [
         js.configs.recommended,
         // strictTypeChecked — superset of recommendedTypeChecked; catches more bugs
@@ -144,6 +146,14 @@ export default [
       },
     },
 
+    // ─── 3b. The Worker runs in Cloudflare's runtime ───────────────────────────
+    {
+      files: workerFiles,
+      languageOptions: {
+        globals: { ...globals.serviceworker },
+      },
+    },
+
     // ─── 4. Root configs run in Node ─────────────────────────────────────────
     {
       files: configFiles,
@@ -155,7 +165,7 @@ export default [
     // ─── 5. import-x — module resolution & import hygiene ────────────────────
     // Docs: https://github.com/un-ts/eslint-plugin-import-x
     {
-      files: [...appFiles, ...configFiles],
+      files: [...appFiles, ...configFiles, ...workerFiles],
       plugins: {
         'import-x': importX,
       },

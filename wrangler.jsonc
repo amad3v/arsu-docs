@@ -1,15 +1,21 @@
-// Cloudflare Workers, serving the built site as static assets (Cloudflare
-// Pages now runs on Workers). Workers Builds runs the build command set in the
-// dashboard, then `npx wrangler deploy`, which uploads dist/ under this name.
+// Cloudflare Workers: the built site (dist/) as static assets, plus a small
+// Worker (worker/index.ts) that only runs for /api/*. Workers Builds runs the
+// build command set in the dashboard, then `npx wrangler deploy`.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "arsu",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-10-23",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // Every other address is a file, served without running the Worker.
+    "run_worker_first": ["/api/*"],
     // /docs/install and /docs/install/ both reach the page (the canonical URL ends in "/").
     "html_handling": "auto-trailing-slash",
     // An address with no page gets dist/404.html, with a 404 status.
     "not_found_handling": "404-page",
   },
+  // No logs or traces: the site keeps nothing about its visitors.
+  "observability": { "enabled": false },
 }

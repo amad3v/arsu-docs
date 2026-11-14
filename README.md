@@ -58,6 +58,8 @@ The site is served by Cloudflare Workers as static assets (`wrangler.jsonc`), de
 | Preview command | `npx wrangler versions upload`                            |
 | Path            | `/`                                                       |
 
+Everything is a static file except `/api/release.json`, served by a small Worker (`worker/index.ts`): Arsu's latest release from GitHub, cached for ten minutes. Pages read it to show the current version and download links, so a new Arsu release shows on the site without a rebuild; the values built into the HTML are the fallback. An optional `GITHUB_TOKEN` secret on the Worker raises GitHub's rate limit (60 requests an hour without one, plenty with the cache).
+
 A push to `main` goes live only if the build command passes; other branches get a preview URL. Node's version is in `.node-version`. `.github/workflows/checks.yml` runs the same checks on GitHub, for pull requests.
 
 ## License

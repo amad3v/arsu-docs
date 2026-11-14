@@ -74,7 +74,7 @@ const jsonLd = [
             {t('home.cta.manual')}
           </a>
         </div>
-        <p class="subtle mt-4">{t('home.free')} · v{release.version}</p>
+        <p class="subtle mt-4">{t('home.free')} · v<span data-release="version">{release.version}</span></p>
       </div>
       <HeroShot scene="dashboard" alt={copy.shotAlt} />
     </section>
