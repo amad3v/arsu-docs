@@ -1,0 +1,35 @@
+---
+// The manual's contents, beside the page on wide screens. Phones get the same
+// links in MobileNav.
+import type { SiteNav } from '@lib/nav';
+
+interface Props {
+  nav: SiteNav;
+  label: string;
+}
+
+const { nav, label } = Astro.props;
+---
+
+<nav aria-label={label} class="py-8 pr-4 max-h-[calc(100dvh-3.5rem)] top-14 sticky overflow-y-auto">
+  {
+    nav.groups.map((group) => (
+      <div class="mb-6">
+        <p class="menu-group-label px-3">{group.label}</p>
+        <ul class="space-y-0.5">
+          {group.links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class="nav-link"
+                aria-current={link.current ? 'page' : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>

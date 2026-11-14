@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.wrangler
+.vscode
+*.bkp
+.claude/
+# Local secrets (Cloudflare token), never committed
+.env
+.env.*

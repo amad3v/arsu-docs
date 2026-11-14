@@ -1,0 +1,48 @@
+---
+title: Troubleshooting
+description: What to do when a code is refused, Bluetooth sync can't find a device, or Arsu shows a blank screen, and how to send a diagnostic report.
+section: reference
+order: 3
+---
+
+import Screenshot from '@cpt/Screenshot.astro';
+
+## A service says the code is wrong
+
+- **Check the clock.** Time-based codes depend on the device's time. Turn on automatic date and time (on Linux, `timedatectl set-ntp true`).
+- **Use the code before it changes.** If the ring is nearly empty, wait for the next code; Arsu shows it beside the current one.
+- **Counter-based (HOTP) accounts:** generate a new code each time. A code already used is refused.
+- **Check the account's settings** if you added it by hand: algorithm, digits and period must be the ones the service uses.
+
+## Bluetooth sync doesn't find the other device
+
+- Both vaults must be unlocked, and one device must be on **Wait for my devices** when the other searches.
+- On Linux, check that the Bluetooth service runs: `systemctl status bluetooth`.
+- On Android 12 and later, Arsu needs the **Nearby devices** permission. On Android 8 to 11, it needs Location, and Location must be turned on.
+- Some phones can't advertise over Bluetooth, so they can't be the one that waits: let the other device wait.
+- Nothing works? [Sync files](/docs/sync/#without-bluetooth-join-files-and-sync-files) do the same job without Bluetooth.
+
+## Arsu shows a blank screen on Android
+
+Update **Android System WebView** from the Play Store. Arsu needs version 111 or later.
+
+## The vault is already open in another instance
+
+Arsu is already running, perhaps in another window or workspace. Close that one first: only one Arsu at a time can have the vault open.
+
+## Send a diagnostic report
+
+When something goes wrong, a diagnostic report tells why. Arsu logs warnings, errors and crashes, never routine activity.
+
+1. Open **Settings**, then **About Arsu**, the **Details** tab, and **Save diagnostic report**.
+2. Arsu shows you everything the report holds. Read it, then choose **Save report**.
+3. Attach the saved zip file to a [new issue](https://github.com/amad3v/arsu/issues).
+
+<Screenshot
+  scene="diagnostic-report"
+  alt="The diagnostic report's preview, showing what the report holds before it is saved"
+/>
+
+The report never holds an account, a secret, a code, an invitation, a password or a device's name. Home folders and Bluetooth addresses are masked, and it never leaves your device on its own.
+
+**Copy details**, on the same tab, copies the app's and the system's versions, for an issue that needs no report.

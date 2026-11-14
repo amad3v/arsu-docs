@@ -1,0 +1,30 @@
+---
+// The manual in every other language, at /<lang>/docs/<page>/. Each page not
+// translated yet shows the English one.
+import DocPage from '@cpt/pages/DocPage.astro';
+import { PREFIXED_LOCALES } from '@i18n/config';
+import { docPages } from '@lib/docs';
+
+import type { Locale } from '@i18n/config';
+import type { DocPage as Doc } from '@lib/docs';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths = (async () => {
+  const paths = await Promise.all(
+    PREFIXED_LOCALES.map(async (lang) =>
+      (await docPages(lang)).map((page) => ({
+        params: { lang, slug: page.slug },
+        props: { lang, page },
+      })),
+    ),
+  );
+  return paths.flat();
+}) satisfies GetStaticPaths;
+
+interface Props {
+  lang: Locale;
+  page: Doc;
+}
+---
+
+<DocPage locale={Astro.props.lang} page={Astro.props.page} />

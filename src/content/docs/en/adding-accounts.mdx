@@ -1,0 +1,62 @@
+---
+title: Add an account
+description: Add a two-factor account to Arsu by scanning its QR code, from a screenshot of the code, from an otpauth:// link, or by typing its secret key.
+section: use
+order: 1
+---
+
+import Screenshot from '@cpt/Screenshot.astro';
+
+When you turn on two-factor authentication on a website, it shows a **QR code** to scan with an authenticator app, usually with a **secret key** under it to type instead. Either one is all Arsu needs.
+
+On a computer, choose **Add entry** in the toolbar (its button shows the name when you point at it). On a phone, tap **+** (**Add, import or export**), then **Add entry**.
+
+The dialog has three tabs: **Link**, **QR image** and **Manual**. On a phone, the **+** menu also has **Scan QR code**, to use the camera.
+
+## Scan the QR code (Android)
+
+Tap **+**, then **Scan QR code**. Allow Arsu to use the camera the first time, and point it at the QR code. Arsu adds the account as soon as it reads it.
+
+## From a screenshot of the QR code
+
+Took a screenshot of the code, or got it in a message? Choose the **QR image** tab, then:
+
+- **Choose image…** to pick the file,
+- or, on a computer, **paste** it with <kbd>Ctrl</kbd>+<kbd>V</kbd>, or **drop** the image file onto the dialog.
+
+<Screenshot
+  scene="add-entry-image"
+  alt="The Add entry dialog on its QR image tab, ready for a screenshot to be pasted or dropped"
+/>
+
+## From an otpauth:// link
+
+Some services give a link that starts with `otpauth://` instead of a picture. Choose the **Link** tab and paste it.
+
+<Screenshot
+  scene="add-entry-link"
+  alt="The Add entry dialog on its Link tab, with an otpauth link pasted"
+/>
+
+## By hand
+
+Choose the **Manual** tab, and fill in:
+
+- **Issuer (optional)**: the service, such as the company's name.
+- **Account name**: usually your email address or user name there.
+- **Secret key**: as the service shows it. Spaces and capital letters don't matter.
+
+<Screenshot
+  scene="add-entry-manual"
+  alt="The Add entry dialog on its Manual tab, with an issuer, an account name and a secret key filled in"
+/>
+
+Under **Code settings**, most services use the defaults: **Time-based (TOTP)**, **SHA-1**, **6** digits, every **30** seconds. Change them only if the service tells you to. For a **Counter-based (HOTP)** account, the **Counter** is the next one to use, usually 0.
+
+## Check that it works
+
+Most services ask you to type a code from the app to finish turning two-factor on. Copy the new account's code from Arsu (see [Use your codes](/docs/using-codes/)) and type it in. If the service says it's wrong, check the computer's or phone's clock: time-based codes depend on it.
+
+## Moving from another app
+
+To bring all your accounts from Aegis or 2FAS at once, [import a backup](/docs/import-export/) instead.

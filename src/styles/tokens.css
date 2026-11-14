@@ -1,0 +1,86 @@
+/*
+ * Colour tokens, the same as the app's (arsu/src/index.css), so the site and
+ * the screenshots look like one thing. Light is the default; `.dark` on <html>
+ * switches to dark. The inline script in the base layout sets that class
+ * before the first paint, from the saved choice or the system's.
+ */
+:root {
+  color-scheme: light;
+
+  --color-bg-app: #f3f4f6; /* gray-100 */
+  --color-bg-card: #ffffff;
+  --color-bg-input: #ffffff;
+  --color-bg-selected: #eff6ff; /* blue-50: the row a keyboard user is on */
+  --color-bg-hover: #e5e7eb; /* gray-200: keyboard/mouse highlight and hover, visible against bg-card/bg-input's white */
+  --color-bg-pressed: #d1d5db; /* gray-300: a button held down */
+  --color-segment-track: #d1d5db; /* gray-300: a segmented control (the add dialog's tabs); muted text on it 5.1:1… */
+  --color-segment-thumb: #ffffff; /* …and its selected segment, 1.5:1 against the track, plus a shadow */
+
+  --color-text: #111827; /* gray-900 */
+  --color-text-muted: #4b5563; /* gray-600: 6.9:1 on bg-app */
+
+  --color-border: #e5e7eb; /* gray-200 */
+  --color-border-strong: #888d96; /* the lightest grey that still reaches 3:1 on bg-app (3.0:1; 3.3:1 on white) */
+  --color-focus: #2563eb; /* blue-600: 4.7:1 on bg-app */
+
+  --color-primary: #2563eb; /* blue-600: white text 5.2:1 */
+  --color-primary-hover: #1d4ed8; /* blue-700 */
+  --color-primary-pressed: #1e40af; /* blue-800 */
+  --color-danger: #e11d48; /* rose-600: white text 4.7:1 */
+  --color-danger-hover: #be123c; /* rose-700 */
+  --color-danger-pressed: #9f1239; /* rose-800 */
+  --color-warning: #b45309; /* amber-700: 4.6:1 on bg-app */
+
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-success-text: #166534;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecdd3;
+  --color-error-text: #881337;
+  --color-info-bg: #eff6ff;
+  --color-info-border: #bfdbfe;
+  --color-info-text: #1e40af;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #f59e0b;
+  --color-warning-text: #78350f;
+}
+.dark {
+  color-scheme: dark;
+
+  --color-bg-app: #111827; /* gray-900 */
+  --color-bg-card: #1f2937; /* gray-800 */
+  --color-bg-input: #374151; /* gray-700 */
+  --color-bg-selected: #172554; /* blue-950 */
+  --color-bg-hover: #374151; /* gray-700: keyboard/mouse highlight and hover, visible against bg-card's darker grey */
+  --color-bg-pressed: #4b5563; /* gray-600: a button held down */
+  --color-segment-track: #1f2937; /* gray-800: muted text on it 6.8:1 */
+  --color-segment-thumb: #4b5563; /* gray-600: lighter than the track, as in light (1.9:1); text on it 7.2:1 */
+
+  --color-text: #f9fafb; /* gray-50 */
+  --color-text-muted: #aab1bd; /* 4.8:1 on bg-input, the darkest pairing */
+
+  --color-border: #4b5563; /* gray-600 */
+  --color-border-strong: #8b93a1; /* 3.3:1 on bg-input */
+  --color-focus: #60a5fa; /* blue-400: 5.8:1 on bg-card */
+
+  --color-primary: #2563eb; /* blue-600: white text 5.2:1 (blue-500 fails) */
+  --color-primary-hover: #1d4ed8; /* blue-700 */
+  --color-primary-pressed: #1e40af; /* blue-800 */
+  --color-danger: #e11d48; /* rose-600: white text 4.7:1 (rose-500 fails) */
+  --color-danger-hover: #be123c; /* rose-700 */
+  --color-danger-pressed: #9f1239; /* rose-800 */
+  --color-warning: #fbbf24; /* amber-400: 8.8:1 on bg-card */
+
+  --color-success-bg: #052e16;
+  --color-success-border: #166534;
+  --color-success-text: #86efac;
+  --color-error-bg: #4c0519;
+  --color-error-border: #881337;
+  --color-error-text: #fca5a5;
+  --color-info-bg: #172554;
+  --color-info-border: #1e3a8a;
+  --color-info-text: #93c5fd;
+  --color-warning-bg: #451a03;
+  --color-warning-border: #b45309;
+  --color-warning-text: #fde68a;
+}

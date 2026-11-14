@@ -1,0 +1,79 @@
+---
+title: Sync your devices
+description: Keep the same accounts on all your phones and computers without any network, over Bluetooth or with an encrypted sync file you move yourself.
+section: use
+order: 5
+---
+
+import Screenshot from '@cpt/Screenshot.astro';
+
+Arsu keeps one vault the same on all your phones and computers **without any network**. Devices talk to each other directly over Bluetooth, or through a sync file you carry yourself.
+
+- Accounts added on one device appear on the others.
+- Deleted accounts are deleted everywhere.
+- Counter-based (HOTP) counters never go back.
+- An account added on two devices ends up there once.
+
+Each device keeps its own master password. Sync is optional: with a single device, you need none of it.
+
+## What you need
+
+- **Bluetooth LE** on both devices, and both vaults unlocked.
+- **On Linux:** BlueZ (the `bluez` package), with the Bluetooth service running (`systemctl enable --now bluetooth`). To be the device that waits, the adapter must be able to advertise, as nearly every built-in adapter and recent USB dongle can.
+- **On Android:** the **Nearby devices** permission (Android 12 and later), or Location (Android 8 to 11, where Bluetooth scanning needs it; Location must then be turned on). Arsu asks the first time it needs it. A phone whose Bluetooth can't advertise can still find the others and join them; it just can't be the one that waits.
+- **No Bluetooth?** [Sync files](#without-bluetooth-join-files-and-sync-files) do the same job.
+
+## Open Sync
+
+On a computer, choose **Sync** in the toolbar. On a phone, open **Settings**, then **Sync with your devices**.
+
+<Screenshot
+  scene="sync-overview"
+  alt="The Sync screen, listing this device and your other devices, with the ways to sync"
+/>
+
+## Pair a new device, once
+
+1. On a device that already has your vault, choose **Pair a new device**. It shows an **invitation**, as a QR code and a code to type. An invitation is good for one pairing, within 15 minutes.
+2. On the new device, choose **Join with an invitation**. A phone scans the QR code (**Scan QR**). A computer types the code (**Or type its code**), or opens a picture of the QR code (**Open image**).
+3. Confirm **Pair over Bluetooth**. Both devices now have the accounts of both vaults.
+
+<Screenshot
+  scene="sync-join-confirm"
+  alt="Confirming the pairing with the device that showed the invitation"
+/>
+
+<Screenshot
+  scene="sync-invite"
+  alt="An invitation to pair: a QR code and the same invitation as a code to type"
+/>
+
+A new device only needs to pair with one of yours: the others learn about it at their next sync with a device that knows it.
+
+## Sync
+
+On one device choose **Wait for my devices**, and on the other **Sync with a device nearby**.
+
+If it finds one device waiting, it syncs with it at once; if several, it lists them, and you choose one.
+
+<Screenshot scene="sync-nearby" alt="The devices found nearby, to choose which one to sync with" />
+
+A device that waits keeps serving your devices one after another until you leave the screen. Locking the vault stops it.
+
+<Screenshot
+  scene="sync-result"
+  alt="A finished sync, saying how many accounts were added, updated and deleted"
+/>
+
+## Without Bluetooth: join files and sync files
+
+- **To pair:** after scanning the invitation's QR code, choose **Save a join file instead**. Open that file on the device that showed the invitation (**Open a sync file**), and open the sync file it gives back on the new device.
+- **To sync:** choose **Sync file** next to a device to save a file for it, then open it on that device with **Open a sync file**.
+
+A sync file (`.arsu`) is encrypted for the one device it's meant for, so it's safe to move over any channel: email, a USB stick, a messaging app.
+
+## Remove a device
+
+**Remove**, next to a device, stops it from syncing with your vault. It keeps the accounts it already has.
+
+A reinstalled Arsu is a new device. When two devices share a name, the Sync screen points it out, so you can remove the old one.

@@ -1,0 +1,98 @@
+---
+// A screen of the app, as scripts/screenshots captured it: the phone's and
+// the computer's side by side (stacked on a phone), each in the theme the page
+// is showing. Images are resized and converted at build time.
+import { Image } from 'astro:assets';
+
+import { useTranslations } from '@i18n/ui';
+
+import type { Locale } from '@i18n/config';
+import type { ImageMetadata } from 'astro';
+
+type Platform = 'phone' | 'desktop';
+
+interface Props {
+  locale?: Locale;
+  /** The scene's id in src/assets/screenshots/manifest.json. */
+  scene: string;
+  /** What the screen shows, for people who can't see it. */
+  alt: string;
+  /** Which platforms to show; every one captured by default. */
+  only?: Platform;
+}
+
+const { locale = 'en', scene, alt, only } = Astro.props;
+const t = useTranslations(locale);
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/screenshots/*/*/*.png', {
+  eager: true,
+});
+
+function shot(platform: Platform, theme: 'light' | 'dark'): ImageMetadata | undefined {
+  return files[`/src/assets/screenshots/${platform}/${theme}/${scene}.png`]?.default;
+}
+
+const platforms = (['phone', 'desktop'] as const)
+  .filter((p) => only === undefined || only === p)
+  .map((platform) => ({
+    platform,
+    light: shot(platform, 'light'),
+    dark: shot(platform, 'dark'),
+    caption: platform === 'phone' ? t('shot.phone') : t('shot.desktop'),
+  }))
+  .filter((p) => p.light !== undefined || p.dark !== undefined);
+
+if (platforms.length === 0 && import.meta.env.PROD) {
+  console.warn(`Screenshot: no image for the scene "${scene}"`);
+}
+---
+
+{
+  platforms.length > 0 ? (
+    <figure class="not-prose my-8 flex flex-wrap gap-6 items-start justify-center">
+      {platforms.map(({ platform, light, dark, caption }) => (
+        <div
+          class:list={[
+            'flex flex-col items-center gap-2',
+            platform === 'phone' ? 'w-full max-w-60 sm:max-w-52' : 'min-w-0 w-full sm:flex-1 sm:basis-72',
+          ]}
+        >
+          <div
+            class:list={[
+              'overflow-hidden border border-border bg-bg-card shadow-md',
+              platform === 'phone' ? 'rounded-[1.75rem] border-4' : 'rounded-xl',
+            ]}
+          >
+            {light && (
+              <Image
+                src={light}
+                alt={alt}
+                widths={platform === 'phone' ? [240, 480] : [480, 960, 1440]}
+                sizes={platform === 'phone' ? '(min-width: 40rem) 208px, 240px' : '(min-width: 64rem) 640px, 100vw'}
+                class:list={['block h-auto w-full', dark && 'dark:hidden']}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+            {dark && (
+              <Image
+                src={dark}
+                alt={alt}
+                widths={platform === 'phone' ? [240, 480] : [480, 960, 1440]}
+                sizes={platform === 'phone' ? '(min-width: 40rem) 208px, 240px' : '(min-width: 64rem) 640px, 100vw'}
+                class:list={['h-auto w-full', light ? 'hidden dark:block' : 'block']}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
+          {platforms.length > 1 && <figcaption class="subtle">{caption}</figcaption>}
+        </div>
+      ))}
+    </figure>
+  ) : (
+    import.meta.env.DEV && (
+      <p class="warning my-6">Screenshot “{scene}” is missing: run `pnpm screenshots`.</p>
+    )
+  )
+}

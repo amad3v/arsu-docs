@@ -1,0 +1,39 @@
+---
+title: Show or delete an account
+description: Show an account's QR code to move it to another app or device, or delete an account you no longer use.
+section: use
+order: 3
+---
+
+import Screenshot from '@cpt/Screenshot.astro';
+
+Each account has its actions behind the **⋮** button at the end of its row (**More actions for** the account): a menu on a computer, a sheet on a phone.
+
+<Screenshot scene="entry-actions" alt="An account's menu, with Show QR code and Delete" />
+
+## Show an account's QR code
+
+**Show QR code** shows the account's QR code, so you can scan it into another authenticator app or phone. The code holds the account's secret: anyone who sees it can make your codes. Show it only where no one, and no camera, is watching.
+
+Arsu asks for your **master password** first (or, on Android with biometric unlock on, your fingerprint or face), even though the vault is unlocked.
+
+<Screenshot
+  scene="export-qr-shown"
+  alt="An account's QR code, shown after the master password was confirmed"
+/>
+
+The code disappears when you close the dialog.
+
+To move **all** your accounts to another device of yours, [sync them](/docs/sync/) instead; to another app, [export a backup](/docs/import-export/).
+
+## Delete an account
+
+**Delete** removes the account from the vault, after asking you to confirm.
+
+<Screenshot scene="delete-entry" alt="The confirmation before an account is deleted" />
+
+Before you delete an account, **turn two-factor authentication off on the service**, or make sure you have another way in, such as its recovery codes. Without the account in an authenticator, you can't make its codes anymore.
+
+If you sync your devices, the account is deleted on them too at their next sync.
+
+Arsu keeps the last three versions of the vault next to it (see [Your data](/docs/your-data/)), in case you delete something by mistake.

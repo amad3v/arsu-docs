@@ -1,0 +1,38 @@
+---
+title: Settings
+description: Choose Arsu's theme, how soon it locks itself, how long copied codes stay on the clipboard, and turn biometric unlock on or off.
+section: use
+order: 6
+---
+
+import Screenshot from '@cpt/Screenshot.astro';
+
+On a computer, choose **Settings** in the toolbar. On a phone, tap **Settings** at the top of the account list.
+
+<Screenshot scene="settings" alt="Arsu's settings: theme, auto-lock delay and clipboard clearing" />
+
+## About Arsu
+
+**About Arsu**, at the bottom of the settings, has the links to the website and to report an issue. Its **Details** tab shows the versions and, on a computer, where the vault and the settings are, with **Copy details** and **Save diagnostic report** (see [Troubleshooting](/docs/troubleshooting/#send-a-diagnostic-report)).
+
+## Theme
+
+**Light**, **Dark**, or **System** to follow your desktop's or phone's setting (the default).
+
+## Lock when idle for
+
+How long the vault stays unlocked without use before it locks itself: 1, 2, **5** (the default), 10, 15 or 30 minutes. The time the computer sleeps counts too, so a laptop you close and reopen later finds the vault locked.
+
+## Clear copied codes after
+
+How long a copied code stays on the clipboard: from 10 to 60 seconds, **20** by default. Arsu clears it only if the clipboard still holds it, so it never erases something else you copied meanwhile.
+
+## Unlock with fingerprint or face (Android)
+
+Turns biometric unlock on or off. Turning it on asks for your master password, then your fingerprint or face. See [Create your vault](/docs/first-start/#unlock-with-your-fingerprint-or-face-android).
+
+<Screenshot
+  scene="biometric-enable"
+  only="phone"
+  alt="Turning on fingerprint or face unlock, which asks for the master password first"
+/>

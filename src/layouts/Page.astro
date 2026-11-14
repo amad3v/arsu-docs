@@ -1,0 +1,25 @@
+---
+// The frame of every page: the base document, the header, the content, the footer.
+import Footer from '@cpt/Footer.astro';
+import Header from '@cpt/Header.astro';
+import { siteNav } from '@lib/nav';
+
+import Base from './Base.astro';
+
+import type { SiteNav } from '@lib/nav';
+import type { ComponentProps } from 'astro/types';
+
+type Props = ComponentProps<typeof Base> & {
+  /** The navigation, if the page built it already (for its sidebar). */
+  nav?: SiteNav;
+};
+
+const { nav: given, ...base } = Astro.props;
+const nav = given ?? (await siteNav(base.locale, Astro.url.pathname));
+---
+
+<Base {...base}>
+  <Header locale={base.locale} nav={nav} />
+  <slot />
+  <Footer locale={base.locale} />
+</Base>

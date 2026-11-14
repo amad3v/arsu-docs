@@ -1,0 +1,59 @@
+{
+  "name": "arsu-website",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The website and user manual of Arsu, the offline authenticator.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "typecheck": "astro check",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "screenshots": "node scripts/screenshots/run.ts"
+  },
+  "dependencies": {
+    "@ark-ui/solid": "^5.39.2",
+    "@astrojs/mdx": "^8.1.2",
+    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/solid-js": "^7.1.2",
+    "@fontsource-variable/source-code-pro": "^5.3.0",
+    "astro": "^7.4.4",
+    "solid-js": "^1.9.18"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/css": "^2.0.1",
+    "@eslint/js": "^10.0.1",
+    "@iconify-json/ph": "^1.2.2",
+    "@iconify/types": "^2.0.0",
+    "@tauri-apps/api": "^2.12.0",
+    "@types/node": "^26.6.2",
+    "@unocss/astro": "66.12.0",
+    "@unocss/eslint-config": "^66.10.5",
+    "@unocss/reset": "66.12.0",
+    "astro-eslint-parser": "^3.2.0",
+    "eslint": "^10.11.0",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-astro": "^3.2.1",
+    "eslint-plugin-baseline-js": "^0.7.6",
+    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-solid": "^0.18.0",
+    "globals": "^17.12.0",
+    "oxfmt": "^0.72.0",
+    "playwright": "^1.64.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.70.1",
+    "unocss": "^66.10.5",
+    "wrangler": "4.156.0"
+  },
+  "browserslist": [
+    "baseline widely available"
+  ],
+  "packageManager": "pnpm@11.26.0"
+}

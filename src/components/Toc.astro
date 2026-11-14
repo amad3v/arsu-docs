@@ -1,0 +1,28 @@
+---
+// "On this page": the page's sections, beside it on the widest screens.
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  label: string;
+}
+
+const headings = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  headings.length > 1 && (
+    <nav aria-label={Astro.props.label} class="text-sm py-8 top-14 sticky">
+      <p class="menu-group-label px-0">{Astro.props.label}</p>
+      <ul class="space-y-1.5">
+        {headings.map((h) => (
+          <li class={h.depth === 3 ? 'pl-3' : undefined}>
+            <a href={`#${h.slug}`} class="text-text-muted hover:text-text">
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

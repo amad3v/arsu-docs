@@ -1,0 +1,51 @@
+---
+title: Use your codes
+description: Find an account, copy its code, and paste it into the login page. Arsu shows the next code early, and clears copied codes from the clipboard.
+section: use
+order: 2
+---
+
+import Screenshot from '@cpt/Screenshot.astro';
+
+Once the vault is unlocked, Arsu lists your accounts with their current codes. Each time-based code lasts a short while, usually 30 seconds, and a ring counts down the time it has left.
+
+<Screenshot
+  scene="dashboard"
+  alt="Arsu's list of accounts, each with its issuer, account name and current code"
+/>
+
+## Copy a code
+
+- **On a phone:** tap the account. The code is copied, and Arsu says **Copied**.
+- **On a computer:** double-click the account, or choose it with the <kbd>↑</kbd> <kbd>↓</kbd> arrow keys and press <kbd>Enter</kbd>.
+
+Then paste it into the login page.
+
+When a code is about to expire, Arsu shows the **next** one beside it, so you never have to type a code in a hurry.
+
+## Find an account
+
+With many accounts, search them: search looks at issuers and account names.
+
+- **On a computer:** the search field is at the top, ready: just type. The arrow keys choose a result, <kbd>Enter</kbd> copies its code, and <kbd>Esc</kbd> clears the search. <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>F</kbd> brings you back to it, and <kbd>Ctrl</kbd>+<kbd>L</kbd> locks the vault.
+- **On a phone:** tap **Search entries** at the top.
+
+<Screenshot
+  scene="search"
+  alt="The account list filtered by a search, showing only the matching accounts"
+/>
+
+## Counter-based (HOTP) accounts
+
+A counter-based account has no countdown: its code changes only when you ask for a new one.
+
+- **On a computer:** choose **Generate code** on the account's row.
+- **On a phone:** tap the account to generate a code and copy it. Later codes come from **Generate the next code**, in the account's actions.
+
+Each code can be used once; Arsu saves the counter so it never goes back.
+
+## The clipboard
+
+A copied code doesn't linger: Arsu clears it from the clipboard after 20 seconds (you can change that in [Settings](/docs/settings/)), unless you copied something else meanwhile. It also asks clipboard managers not to keep it in their history.
+
+On Android, copied codes are marked as sensitive, so the clipboard preview and keyboards don't show them.

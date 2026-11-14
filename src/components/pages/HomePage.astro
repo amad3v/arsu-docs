@@ -1,0 +1,170 @@
+---
+import HeroShot from '@cpt/HeroShot.astro';
+import { localePath } from '@i18n/config';
+import { homeCopy } from '@i18n/home';
+import { useTranslations } from '@i18n/ui';
+import Page from '@layouts/Page.astro';
+import { docHref } from '@lib/docs';
+import { APP_NAME, APP_VERSION, REPO_URL, SITE_URL } from '@lib/site';
+
+import type { Locale } from '@i18n/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const copy = homeCopy(locale);
+
+/** Site paths in the copy are written for the default language. */
+const href = (path: string): string => (path.startsWith('/') ? localePath(locale, path) : path);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: APP_NAME,
+    description: t('site.description'),
+    url: SITE_URL,
+    applicationCategory: 'SecurityApplication',
+    operatingSystem: 'Linux, Android 8.0+',
+    softwareVersion: APP_VERSION,
+    license: 'https://opensource.org/licenses/MIT',
+    downloadUrl: `${REPO_URL}/releases/latest`,
+    codeRepository: REPO_URL,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: APP_NAME,
+    url: SITE_URL,
+    inLanguage: locale,
+  },
+];
+---
+
+<Page locale={locale} title={t('site.name')} description={t('site.description')} jsonLd={jsonLd}>
+  <main id="content" class="flex-1" tabindex="-1">
+    <section class="page-x pt-10 lg:pt-20 sm:pt-16">
+      <div class="mx-auto text-center max-w-3xl">
+        <img
+          src="/favicon.svg"
+          alt=""
+          width="72"
+          height="72"
+          class="mx-auto mb-6 size-16 drop-shadow-md sm:size-18"
+        />
+        <h1 class="text-4xl tracking-tight font-extrabold text-balance lg:text-6xl sm:text-5xl">
+          {copy.headline}
+        </h1>
+        <p class="text-lg text-text-muted mx-auto mt-5 max-w-2xl text-pretty sm:text-xl">
+          {copy.lead}
+        </p>
+        <div class="mt-8 flex flex-col gap-3 justify-center sm:flex-row">
+          <a href={docHref(locale, 'install')} class="btn-primary text-base px-5 py-3">
+            <i class="i-ph-download-simple size-5" aria-hidden="true"></i>
+            {t('home.cta.download')}
+          </a>
+          <a href={docHref(locale, 'first-start')} class="btn text-base px-5 py-3">
+            <i class="i-ph-book-open size-5" aria-hidden="true"></i>
+            {t('home.cta.manual')}
+          </a>
+        </div>
+        <p class="subtle mt-4">{t('home.free')} · v{APP_VERSION}</p>
+      </div>
+      <HeroShot scene="dashboard" alt={copy.shotAlt} />
+    </section>
+
+    <section class="page-x py-16 sm:py-24" aria-labelledby="features">
+      <h2 id="features" class="text-3xl tracking-tight font-bold text-center">
+        {copy.featuresTitle}
+      </h2>
+      <ul class="mt-10 gap-4 grid lg:grid-cols-3 sm:grid-cols-2">
+        {
+          copy.features.map((f) => (
+            <li class="card">
+              <i class={`${f.icon} text-primary size-7 dark:text-focus`} aria-hidden="true" />
+              <h3 class="text-lg font-semibold mt-3">{f.title}</h3>
+              <p class="text-text-muted mt-1">{f.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="py-16 border-y border-border bg-bg-card sm:py-24" aria-labelledby="get">
+      <div class="page-x">
+        <h2 id="get" class="text-3xl tracking-tight font-bold text-center">
+          {copy.platformsTitle}
+        </h2>
+        <div class="mx-auto mt-10 gap-4 grid max-w-4xl md:grid-cols-2">
+          {
+            copy.platforms.map((p) => (
+              <div class="p-6 border border-border rounded-xl bg-bg-app">
+                <div class="flex gap-3 items-center">
+                  <i class={`${p.icon} size-8`} aria-hidden="true" />
+                  <h3 class="text-xl font-semibold">{p.name}</h3>
+                </div>
+                <p class="text-text-muted mt-3">{p.body}</p>
+                <ul class="mt-5 flex flex-wrap gap-2">
+                  {p.links.map((l, i) => (
+                    <li>
+                      <a href={href(l.href)} class={i === 0 ? 'btn-primary' : 'btn'}>
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="page-x py-16 sm:py-24" aria-labelledby="privacy">
+      <div class="mx-auto max-w-3xl">
+        <h2 id="privacy" class="text-3xl tracking-tight font-bold">{copy.privacyTitle}</h2>
+        <ul class="mt-6 space-y-3">
+          {
+            copy.privacy.map((line) => (
+              <li class="flex gap-3">
+                <i class="i-ph-check-circle text-primary mt-0.5 shrink-0 size-6 dark:text-focus" aria-hidden="true" />
+                <span>{line}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-6">
+          <a href={docHref(locale, 'security')} class="text-focus underline underline-offset-4">
+            {t('home.cta.manual')} →
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section class="page-x pb-8" aria-labelledby="faq">
+      <div class="mx-auto max-w-3xl">
+        <h2 id="faq" class="text-3xl tracking-tight font-bold">{copy.faqTitle}</h2>
+        <div class="mt-6 border border-border rounded-xl bg-bg-card divide-border divide-y">
+          {
+            copy.faq.map((item) => (
+              <details class="group px-4">
+                <summary class="font-medium py-4 list-none flex gap-4 cursor-pointer items-center justify-between [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <i
+                    class="i-ph-caret-down text-text-muted shrink-0 size-5 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <p class="text-text-muted pb-4">{item.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+</Page>

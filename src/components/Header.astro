@@ -1,0 +1,68 @@
+---
+// The bar at the top of every page: the name, the main links, the theme menu,
+// and on a phone the menu button.
+import { localePath } from '@i18n/config';
+import { useTranslations } from '@i18n/ui';
+import { REPO_URL } from '@lib/site';
+
+import MobileNav from './MobileNav';
+import ThemeToggle from './ThemeToggle';
+
+import type { Locale } from '@i18n/config';
+import type { SiteNav } from '@lib/nav';
+
+interface Props {
+  locale: Locale;
+  nav: SiteNav;
+}
+
+const { locale, nav } = Astro.props;
+const t = useTranslations(locale);
+const manualHref = nav.groups[0]?.links[0]?.href ?? localePath(locale, '/');
+const inManual = Astro.url.pathname.includes('/docs/');
+---
+
+<header
+  class="pt-[env(safe-area-inset-top)] border-b border-border bg-bg-app/85 top-0 sticky z-40 backdrop-blur-md"
+>
+  <div class="page-x flex gap-1 h-14 items-center">
+    <MobileNav
+      client:media="(width < 64rem)"
+      top={nav.top}
+      groups={nav.groups}
+      openLabel={t('nav.menu')}
+      closeLabel={t('nav.close')}
+      title={t('site.name')}
+    />
+    <a
+      href={localePath(locale, '/')}
+      class="font-semibold mr-auto px-1 py-1 pressable rounded-md flex gap-2 items-center"
+    >
+      <img src="/favicon.svg" alt="" width="28" height="28" class="size-7" />
+      <span class="text-lg tracking-tight">{t('site.name')}</span>
+    </a>
+    <nav class="gap-1 hidden items-center sm:flex" aria-label={t('site.name')}>
+      <a
+        href={manualHref}
+        class="nav-link"
+        aria-current={inManual ? 'true' : undefined}
+      >
+        {t('nav.docs')}
+      </a>
+      <a href={nav.top[1]?.href} class="nav-link">{t('nav.download')}</a>
+    </nav>
+    <a
+      href={REPO_URL}
+      class="icon-btn"
+      aria-label={t('nav.github')}
+      title={t('nav.github')}
+    >
+      <i class="i-ph-github-logo size-5" aria-hidden="true"></i>
+    </a>
+    <ThemeToggle
+      client:idle
+      label={t('theme.label')}
+      names={{ light: t('theme.light'), dark: t('theme.dark'), system: t('theme.system') }}
+    />
+  </div>
+</header>

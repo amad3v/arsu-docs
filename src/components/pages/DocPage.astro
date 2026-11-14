@@ -1,0 +1,133 @@
+---
+// A page of the manual: sidebar, the page, "On this page", and links to the
+// pages before and after it.
+import { render } from 'astro:content';
+
+import Sidebar from '@cpt/Sidebar.astro';
+import Toc from '@cpt/Toc.astro';
+import { DEFAULT_LOCALE, localePath } from '@i18n/config';
+import { useTranslations } from '@i18n/ui';
+import Page from '@layouts/Page.astro';
+import { docHref, docPages } from '@lib/docs';
+import { siteNav } from '@lib/nav';
+import { APP_NAME, SITE_URL, WEBSITE_EDIT_URL } from '@lib/site';
+
+import type { Locale } from '@i18n/config';
+import type { DocPage } from '@lib/docs';
+
+interface Props {
+  locale: Locale;
+  page: DocPage;
+}
+
+const { locale, page } = Astro.props;
+const t = useTranslations(locale);
+const { Content, headings } = await render(page.entry);
+const nav = await siteNav(locale, Astro.url.pathname);
+
+const pages = await docPages(locale);
+const index = pages.findIndex((p) => p.slug === page.slug);
+const previous = index > 0 ? pages[index - 1] : undefined;
+const next = index >= 0 ? pages[index + 1] : undefined;
+
+const site = Astro.site ?? new URL(SITE_URL);
+const url = new URL(Astro.url.pathname, site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: page.entry.data.title,
+    description: page.entry.data.description,
+    inLanguage: page.fallback ? DEFAULT_LOCALE : locale,
+    url,
+    about: { '@type': 'SoftwareApplication', name: APP_NAME },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: t('site.name'),
+        item: new URL(localePath(locale, '/'), site).href,
+      },
+      { '@type': 'ListItem', position: 2, name: page.entry.data.title, item: url },
+    ],
+  },
+];
+const editUrl =
+  WEBSITE_EDIT_URL !== null && page.entry.filePath !== undefined
+    ? `${WEBSITE_EDIT_URL}${page.entry.filePath}`
+    : null;
+---
+
+<Page
+  locale={locale}
+  nav={nav}
+  title={page.entry.data.title}
+  description={page.entry.data.description}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <div class="page-x flex-1 lg:gap-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_13rem]">
+    <aside class="hidden lg:block">
+      <Sidebar nav={nav} label={t('nav.docs')} />
+    </aside>
+
+    <main id="content" class="py-8 min-w-0 lg:py-10" tabindex="-1">
+      <article
+        class="prose mx-auto lg:mx-0"
+        lang={page.fallback ? DEFAULT_LOCALE : undefined}
+        data-pagefind-body
+      >
+        {page.fallback && <p class="info">{t('docs.untranslated')}</p>}
+        <h1 class="text-3xl tracking-tight font-bold sm:text-4xl">{page.entry.data.title}</h1>
+        <p class="text-lg text-text-muted">{page.entry.data.description}</p>
+        <Content />
+      </article>
+
+      <nav
+        class="mx-auto mt-12 gap-3 grid max-w-[70ch] lg:mx-0 sm:grid-cols-2"
+        aria-label={`${t('nav.previous')} / ${t('nav.next')}`}
+      >
+        {
+          previous ? (
+            <a href={docHref(locale, previous.slug)} rel="prev" class="card pressable hover:border-border-strong">
+              <span class="subtle block">← {t('nav.previous')}</span>
+              <span class="font-medium">{previous.entry.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next && (
+            <a
+              href={docHref(locale, next.slug)}
+              rel="next"
+              class="card text-right pressable hover:border-border-strong"
+            >
+              <span class="subtle block">{t('nav.next')} →</span>
+              <span class="font-medium">{next.entry.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+      {
+        editUrl !== null && (
+          <p class="mx-auto mt-8 max-w-[70ch] lg:mx-0">
+            <a href={editUrl} class="subtle inline-flex gap-1 items-center hover:text-text">
+              <i class="i-ph-pencil-simple size-4" aria-hidden="true" />
+              {t('nav.editPage')}
+            </a>
+          </p>
+        )
+      }
+    </main>
+
+    <aside class="hidden xl:block">
+      <Toc headings={headings} label={t('nav.onThisPage')} />
+    </aside>
+  </div>
+</Page>

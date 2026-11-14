@@ -1,0 +1,73 @@
+---
+// The home page's picture: the computer's window with the phone in front of it.
+import { Image } from 'astro:assets';
+
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  scene: string;
+  alt: string;
+}
+
+const { scene, alt } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/screenshots/*/*/*.png', {
+  eager: true,
+});
+const get = (platform: string, theme: string): ImageMetadata | undefined =>
+  files[`/src/assets/screenshots/${platform}/${theme}/${scene}.png`]?.default;
+
+const desktop = { light: get('desktop', 'light'), dark: get('desktop', 'dark') };
+const phone = { light: get('phone', 'light'), dark: get('phone', 'dark') };
+/** Nothing to show until the scene's screenshots exist. */
+const any = [desktop.light, desktop.dark, phone.light, phone.dark].some(Boolean);
+---
+
+{
+  any && (
+<div class="mx-auto mt-12 pb-10 max-w-4xl w-full relative sm:mt-16 sm:pb-16">
+  {
+    desktop.light && desktop.dark && (
+      <div class="border border-border rounded-xl bg-bg-card shadow-2xl overflow-hidden sm:mr-24">
+        <Image
+          src={desktop.light}
+          alt={alt}
+          widths={[480, 960, 1440]}
+          sizes="(min-width: 56rem) 760px, 100vw"
+          class="h-auto w-full block dark:hidden"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <Image
+          src={desktop.dark}
+          alt={alt}
+          widths={[480, 960, 1440]}
+          sizes="(min-width: 56rem) 760px, 100vw"
+          class="h-auto w-full hidden dark:block"
+          loading="eager"
+        />
+      </div>
+    )
+  }
+  {
+    phone.light && phone.dark && (
+      <div class="border-4 border-border rounded-[1.5rem] bg-bg-card max-w-56 w-[32%] shadow-2xl right-2 absolute overflow-hidden sm:w-[28%] -bottom-2 sm:right-0">
+        <Image
+          src={phone.light}
+          alt=""
+          widths={[240, 480]}
+          sizes="224px"
+          class="h-auto w-full block dark:hidden"
+        />
+        <Image
+          src={phone.dark}
+          alt=""
+          widths={[240, 480]}
+          sizes="224px"
+          class="h-auto w-full hidden dark:block"
+        />
+      </div>
+    )
+  }
+</div>
+  )
+}

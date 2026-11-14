@@ -1,0 +1,65 @@
+---
+title: Create your vault
+description: The first time you open Arsu, choose a master password to create your encrypted vault. Then unlock it with the password, or a fingerprint on Android.
+section: start
+order: 2
+---
+
+import Screenshot from '@cpt/Screenshot.astro';
+
+Arsu keeps your accounts in a **vault**: one file, encrypted with a key that only your **master password** can make. Creating it takes a few seconds, once.
+
+## Choose a master password
+
+The first time you open Arsu, it asks for a new master password, twice.
+
+<Screenshot
+  scene="create-vault"
+  alt="The Create vault screen, asking for a master password and its confirmation"
+/>
+
+- It must be **at least 12 characters**. Longer is better: a few unrelated words make a password that is long, strong and easy to remember.
+- **Nobody can recover it.** There is no reset and no recovery email: that is what keeps the vault safe from anyone who copies it. If you forget it, the accounts in the vault are lost.
+- Keep each service's **recovery codes** somewhere safe too. They let you back into an account if you ever lose your phone or your vault.
+
+Choose **Create vault**. Arsu stretches the password with Argon2id, which takes about a second on purpose: it makes guessing passwords slow for anyone who steals the file.
+
+## Unlock the vault
+
+Each time you open Arsu, and after it locks itself, type your master password to unlock it.
+
+<Screenshot scene="unlock" alt="The Unlock vault screen with its master password field" />
+
+Arsu locks itself after a few minutes without use (five by default; see [Settings](/docs/settings/)), counting the time the computer sleeps. To lock it at once, choose **Lock vault** (or press <kbd>Ctrl</kbd>+<kbd>L</kbd> on a computer).
+
+## Unlock with your fingerprint or face (Android)
+
+On a phone with a fingerprint reader or a secure face unlock, Arsu offers to **Unlock faster next time** after your first unlock. Choose **Use fingerprint or face**, confirm your master password, then touch the sensor.
+
+<Screenshot
+  scene="biometric-offer"
+  only="phone"
+  alt="Arsu offering to unlock with a fingerprint or face from now on"
+/>
+
+From then on, the unlock screen asks for your fingerprint or face first.
+
+<Screenshot
+  scene="biometric-unlock"
+  only="phone"
+  alt="The unlock screen with fingerprint or face unlock turned on"
+/>
+**Use password instead** is always there. You can turn it off, or on later, in
+[Settings](/docs/settings/).
+
+Android turns biometric unlock off by itself when you add or remove a fingerprint, and so does changing the vault. Unlock with your password, and turn it on again.
+
+## A rooted phone
+
+On a phone that looks rooted, Arsu warns you first: other apps with root access can read its memory while the vault is unlocked. Choose **I understand the risks, continue** only if you trust everything that has root on that phone.
+
+<Screenshot scene="root-warning" only="phone" alt="The warning Arsu shows on a rooted phone" />
+
+## Next
+
+Your vault is empty: [add your first account](/docs/adding-accounts/).

@@ -1,0 +1,8 @@
+# Only versions published at least two weeks ago get installed.
+minimumReleaseAge: 20160
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: false
+  # Wrangler only uploads; the local Workers runtime is never run here.
+  workerd: false

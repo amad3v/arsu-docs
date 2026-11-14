@@ -1,0 +1,53 @@
+---
+title: Import and back up
+description: Import your accounts from an Aegis or 2FAS backup, and export them all as an encrypted Aegis backup to keep a copy or move to another app.
+section: use
+order: 4
+---
+
+import Screenshot from '@cpt/Screenshot.astro';
+
+## Import from Aegis or 2FAS
+
+Arsu reads backups from **Aegis** (its vault export) and **2FAS**, encrypted or not.
+
+1. In the other app, export a backup, and copy the file to the device Arsu is on.
+2. In Arsu, choose **Import entries**: in the toolbar on a computer, under **+** (**Add, import or export**) on a phone.
+3. Choose **Choose backup…** and pick the file. Arsu tells which kind of backup it is from its content, whatever its name.
+4. If the backup is encrypted, type its password in **File password**. Leave it empty otherwise.
+5. Choose **Import**.
+
+<Screenshot
+  scene="import-file"
+  alt="The Import entries dialog with a picked backup file and its password field"
+/>
+
+Arsu then says how many accounts it added. It skips accounts you already have, and lists any it couldn't read, with the reason.
+
+<Screenshot
+  scene="import-summary"
+  alt="The import summary: accounts added, and accounts skipped because they were already in the vault"
+/>
+
+When the import worked, **delete the backup file**, above all if it wasn't encrypted: it holds every secret.
+
+## Export an encrypted backup
+
+**Export encrypted backup** saves every account to one file, encrypted with a password you choose. It is an **Aegis** backup, so Aegis and other apps that read Aegis backups can import it, and so can Arsu.
+
+1. Choose **Export encrypted backup**: in the toolbar on a computer, under **+** (**Add, import or export**) on a phone.
+2. Type a **Backup password** twice. It can be different from your master password; you'll need it to import the file.
+3. Choose **Save to…**, and where to save the file.
+
+<Screenshot
+  scene="export-backup"
+  alt="The Export encrypted backup dialog, asking for a backup password and its confirmation"
+/>
+
+Keep the backup somewhere other than the device itself: another disk, a USB stick, a cloud drive. It's safe to store anywhere, as long as its password is strong.
+
+## The vault file is a backup too
+
+On Linux, you can also copy the vault file itself: it's encrypted with your master password. See [Your data](/docs/your-data/) for where it is.
+
+On Android, the vault lives in Arsu's private storage, which no other app (and no file manager) can reach, and it's left out of Android's cloud backup. **Uninstalling Arsu deletes it.** Export a backup, or [sync with another device](/docs/sync/), so there's always a copy.
