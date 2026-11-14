@@ -1,8 +1,9 @@
 ---
 // The full-size view of a screenshot: a click on any link marked `data-zoom`
-// shows its image over a backdrop, without leaving the page. A click anywhere,
-// the close button or Escape closes it. Without JavaScript, the link simply
-// opens the image.
+// grows its image from its place on the page to the middle of the screen, over
+// a darkening scrim, without leaving the page. A click anywhere, the close
+// button or Escape shrinks it back. Under reduced motion it crossfades instead.
+// Without JavaScript, the link simply opens the image.
 import { useTranslations } from '@i18n/ui';
 
 import type { Locale } from '@i18n/config';
@@ -15,6 +16,7 @@ const t = useTranslations(Astro.props.locale);
 ---
 
 <dialog id="lightbox" class="lightbox" aria-label={t('zoom.label')}>
+  <div class="lightbox-scrim"></div>
   <img class="lightbox-image" alt="" decoding="async" />
   <button type="button" class="lightbox-close icon-btn" aria-label={t('zoom.close')}>
     <i class="i-ph-x size-6" aria-hidden="true"></i>
@@ -22,10 +24,112 @@ const t = useTranslations(Astro.props.locale);
 </dialog>
 
 <script>
+  /** The margin around the full-size image, in CSS pixels. */
+  const MARGIN = 16;
+  /** The strong ease-out of src/motion.css: starts fast, settles gently. */
+  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  const OPEN_MS = 380;
+  // Leaving is quicker than arriving: the reader is done with it.
+  const CLOSE_MS = 260;
+  const FADE_MS = 150;
+
   const dialog = document.querySelector<HTMLDialogElement>('#lightbox');
   const image = dialog?.querySelector<HTMLImageElement>('.lightbox-image');
+  const scrim = dialog?.querySelector<HTMLElement>('.lightbox-scrim');
+  const close = dialog?.querySelector<HTMLButtonElement>('.lightbox-close');
 
-  if (dialog && image) {
+  if (dialog && image && scrim && close) {
+    /** The screenshot on the page that is shown full size, while it is. */
+    let thumbnail: HTMLImageElement | null = null;
+    let closing = false;
+
+    const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /** Sizes the image to fill the screen, less the margin, keeping its proportions. */
+    const fit = (ratio: number): void => {
+      const width = Math.min(innerWidth - 2 * MARGIN, (innerHeight - 2 * MARGIN) * ratio);
+      image.style.width = `${String(width)}px`;
+      image.style.height = `${String(width / ratio)}px`;
+    };
+
+    /** The transform that puts the full-size image exactly over the thumbnail. */
+    const overThumbnail = (from: DOMRect): string => {
+      const to = image.getBoundingClientRect();
+      return `translate(${String(from.left - to.left)}px, ${String(from.top - to.top)}px) scale(${String(from.width / to.width)}, ${String(from.height / to.height)})`;
+    };
+
+    const open = (link: HTMLAnchorElement, shown: HTMLImageElement): void => {
+      const from = shown.getBoundingClientRect();
+      thumbnail = shown;
+      fit(from.width / from.height);
+      // The thumbnail is already loaded: start with it, so the motion starts at
+      // once, then swap in the full-size image when it has loaded.
+      image.src = shown.currentSrc || shown.src;
+      image.alt = shown.alt;
+      dialog.showModal();
+      const full = new Image();
+      full.src = link.href;
+      full
+        .decode()
+        .then(() => {
+          if (dialog.open && thumbnail === shown) image.src = link.href;
+        })
+        .catch(() => {
+          // The thumbnail stays: still the right picture, only less sharp.
+        });
+
+      if (reducedMotion()) {
+        dialog.animate({ opacity: [0, 1] }, { duration: FADE_MS, easing: 'ease-out' });
+        return;
+      }
+      // The thumbnail seems to lift off the page into the preview.
+      shown.style.visibility = 'hidden';
+      image.animate(
+        { transform: [overThumbnail(from), 'none'] },
+        { duration: OPEN_MS, easing: EASE },
+      );
+      scrim.animate({ opacity: [0, 1] }, { duration: OPEN_MS, easing: EASE });
+      close.animate({ opacity: [0, 1] }, { duration: OPEN_MS, easing: EASE });
+    };
+
+    const shut = async (): Promise<void> => {
+      if (closing || !dialog.open) return;
+      closing = true;
+      const shown = thumbnail;
+      try {
+        if (reducedMotion()) {
+          await dialog.animate({ opacity: [1, 0] }, { duration: FADE_MS, easing: 'ease-in' })
+            .finished;
+        } else {
+          const from = shown?.getBoundingClientRect();
+          // Back into its place if it is still on screen; else it just recedes.
+          const target =
+            from !== undefined && from.width > 0 && from.bottom > 0 && from.top < innerHeight
+              ? overThumbnail(from)
+              : 'scale(0.9)';
+          const options = { duration: CLOSE_MS, easing: EASE, fill: 'forwards' as const };
+          await Promise.all([
+            image.animate(
+              target === 'scale(0.9)'
+                ? { transform: ['none', target], opacity: [1, 0] }
+                : { transform: ['none', target] },
+              options,
+            ).finished,
+            scrim.animate({ opacity: [1, 0] }, options).finished,
+            close.animate({ opacity: [1, 0] }, options).finished,
+          ]);
+        }
+      } finally {
+        if (shown) shown.style.visibility = '';
+        dialog.close();
+        for (const element of [image, scrim, close, dialog]) {
+          for (const animation of element.getAnimations()) animation.cancel();
+        }
+        thumbnail = null;
+        closing = false;
+      }
+    };
+
     document.addEventListener('click', (event) => {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>('a[data-zoom]');
@@ -33,19 +137,33 @@ const t = useTranslations(Astro.props.locale);
       if (link === null || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
         return;
       }
+      const shown = link.querySelector('img');
+      if (shown === null) return;
       event.preventDefault();
-      image.src = link.href;
-      image.alt = link.querySelector('img')?.alt ?? '';
-      dialog.showModal();
+      open(link, shown);
     });
 
-    // Anywhere: the image, the backdrop or the close button.
+    // Anywhere: the image, the scrim or the close button.
     dialog.addEventListener('click', () => {
-      dialog.close();
+      void shut();
+    });
+
+    // Escape: animate out too, instead of the dialog's instant close.
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      void shut();
+    });
+
+    addEventListener('resize', () => {
+      if (dialog.open && thumbnail) {
+        const { naturalWidth, naturalHeight } = image;
+        if (naturalWidth > 0) fit(naturalWidth / naturalHeight);
+      }
     });
 
     dialog.addEventListener('close', () => {
       image.removeAttribute('src');
+      image.removeAttribute('style');
     });
   }
 </script>

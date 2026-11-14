@@ -231,6 +231,8 @@ body {
 }
 
 /* ─── The screenshot preview (Lightbox.astro) ────────────────────────────── */
+/* Its motion (the image growing from its place on the page, the scrim fading)
+   is played by the component's script; this is the resting layout. */
 
 .lightbox {
   max-width: 100vw;
@@ -239,8 +241,9 @@ body {
   height: 100dvh;
   margin: 0;
   border: 0;
-  padding: 1rem;
+  padding: 0;
   background: transparent;
+  overflow: hidden;
   cursor: zoom-out;
 }
 
@@ -250,18 +253,24 @@ body {
   justify-content: center;
 }
 
+/* The scrim below is the backdrop, so the script can fade it. */
 .lightbox::backdrop {
+  background: transparent;
+}
+
+.lightbox-scrim {
+  position: fixed;
+  inset: 0;
   background: rgb(0 0 0 / 0.8);
 }
 
 .lightbox-image {
-  max-width: 100%;
-  max-height: 100%;
+  position: relative;
   border-radius: 0.75rem;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
-  /* Keeps a dark screenshot's edge visible against the dark backdrop. */
+  /* Keeps a dark screenshot's edge visible against the dark scrim. */
   outline: 1px solid rgb(255 255 255 / 0.15);
-  object-fit: contain;
+  transform-origin: 0 0;
 }
 
 .lightbox-close {
@@ -271,23 +280,6 @@ body {
   border-radius: 9999px;
   background: rgb(0 0 0 / 0.5);
   color: #fff;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .lightbox[open] .lightbox-image {
-    animation: lightbox-in 250ms var(--ease-out-strong);
-  }
-
-  .lightbox[open]::backdrop {
-    animation: fade-in 250ms var(--ease-out-strong);
-  }
-}
-
-@keyframes lightbox-in {
-  from {
-    opacity: 0;
-    scale: 0.96;
-  }
 }
 
 /* The page behind doesn't scroll while the preview is open. */
@@ -310,4 +302,12 @@ a[data-zoom] {
   background-color: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 3h8v8M13 3 3 13' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
     center / contain no-repeat;
+}
+
+/* ─── Tabs (Tabs.tsx): the box draws the frame; its code block fills the body ─ */
+
+.tabs-panel pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
