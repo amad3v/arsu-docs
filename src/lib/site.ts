@@ -2,7 +2,7 @@
 // each release of the app.
 
 /** Where the site lives. Change it here, and only here, when it moves to its own domain. */
-export const SITE_URL = 'https://arsu.pages.dev';
+export const SITE_URL = 'https://arsu.amad3v.workers.dev';
 
 /** The product the site documents, as structured data names it. */
 export const APP_NAME = 'Arsu';

@@ -1,6 +1,6 @@
 # Arsu website
 
-The website and user manual of [Arsu](https://github.com/amad3v/arsu), the offline TOTP/HOTP authenticator for Linux and Android. It's a static site, served at <https://arsu.pages.dev>.
+The website and user manual of [Arsu](https://github.com/amad3v/arsu), the offline TOTP/HOTP authenticator for Linux and Android. It's a static site, served at <https://arsu.amad3v.workers.dev>.
 
 Built with [Astro](https://astro.build), with [SolidJS](https://www.solidjs.com) and [Ark UI](https://ark-ui.com) for the few interactive parts (theme menu, phone menu) and [UnoCSS](https://unocss.dev) with the app's own colour tokens and shortcuts. Every page is rendered to HTML at build time, so search engines and link previews see the whole page, and it works without JavaScript.
 
