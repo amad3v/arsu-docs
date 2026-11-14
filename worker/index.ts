@@ -5,6 +5,10 @@
 //   GET /api/release.json → Arsu's latest release, from GitHub, cached for
 //   ten minutes. Pages read it to show the current version and download
 //   links without a rebuild, and visitors never contact GitHub themselves.
+//
+//   GET /google<token>.html → Google Search Console's verification file
+//   (public/), at that exact address. Cloudflare's asset handling would
+//   redirect it to the address without ".html", and Google wants no redirect.
 
 import {
   gitHubHeaders,
@@ -26,6 +30,9 @@ interface ExecutionContext {
 }
 
 declare const caches: { default: Cache };
+
+/** Google Search Console's verification files: public/google<token>.html. */
+const GOOGLE_VERIFICATION = /^\/google[0-9a-f]+\.html$/;
 
 /** How long an answer is reused, at Cloudflare and in browsers. */
 const CACHE_SECONDS = 600;
@@ -69,6 +76,13 @@ export default {
         return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
       }
       return release(request, env, ctx);
+    }
+    if (GOOGLE_VERIFICATION.test(pathname)) {
+      // The asset handling serves foo.html at /foo: ask for it there.
+      const file = await env.ASSETS.fetch(
+        new Request(new URL(pathname.slice(0, -'.html'.length), request.url), request),
+      );
+      return new Response(file.body, { status: file.status, headers: file.headers });
     }
     return env.ASSETS.fetch(request);
   },
