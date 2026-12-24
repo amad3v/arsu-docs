@@ -9,13 +9,18 @@ import Screenshot from '@cpt/Screenshot.astro';
 
 Each account has its actions behind the **⋮** button at the end of its row (**More actions for** the account): a menu on a computer, a sheet on a phone.
 
-<Screenshot scene="entry-actions" alt="An account's menu, with Show QR code and Delete" />
+<Screenshot
+  scene="entry-actions"
+  alt="An account's menu, with Show QR code, Move to group, Leave group and Delete"
+/>
+
+**Move to group** puts the account in a group, and **Leave group** takes it out of its own: see [Sort accounts into groups](/docs/groups/).
 
 ## Show an account's QR code
 
 **Show QR code** shows the account's QR code, so you can scan it into another authenticator app or phone. The code holds the account's secret: anyone who sees it can make your codes. Show it only where no one, and no camera, is watching.
 
-Arsu asks for your **master password** first (or, on Android with biometric unlock on, your fingerprint or face), even though the vault is unlocked.
+Arsu asks for your **master password** first (or, on Android with biometric unlock on, your biometrics), even though the vault is unlocked.
 
 <Screenshot
   scene="export-qr-shown"

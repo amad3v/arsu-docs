@@ -22,6 +22,13 @@ export interface FakeEntry {
   code: string;
   nextCode: string | null;
   counter?: number;
+  /** The group it is in, if any. */
+  groupId?: string;
+}
+
+export interface FakeGroup {
+  id: string;
+  name: string;
 }
 
 export interface FakeDevice {
@@ -54,8 +61,10 @@ export interface BackendConfig {
   theme: Theme;
   autoLockMinutes: number;
   clipboardClearSeconds: number;
+  oneGroupOpen: boolean;
   biometric: FakeBiometric;
   entries: FakeEntry[];
+  groups: FakeGroup[];
   /** Added to the vault by `import_file`. */
   imported: FakeEntry[];
   /** The QR code SVG `export_entry_qr` returns, by entry id. */
@@ -79,6 +88,7 @@ export interface BackendConfig {
     tauriVersion: string;
     webviewName: string;
     webviewVersion: string | null;
+    vaultVersion: number;
     vaultPath: string | null;
     settingsPath: string | null;
   };
@@ -124,10 +134,12 @@ export function installFakeBackend(config: BackendConfig): void {
     vaultExists: config.vaultExists,
     unlocked: config.unlocked,
     entries: config.entries.map((item) => ({ ...item })),
+    groups: config.groups.map((group) => ({ ...group })),
     settings: {
       theme: config.theme,
       autoLockMinutes: config.autoLockMinutes,
       clipboardClearSeconds: config.clipboardClearSeconds,
+      oneGroupOpen: config.oneGroupOpen,
     },
     biometric: { ...config.biometric },
     devices: config.devices.map((device) => ({ ...device })),
@@ -148,6 +160,13 @@ export function installFakeBackend(config: BackendConfig): void {
     const period = item.period ?? 30;
     const secondsLeft = period - (Math.floor(Date.now() / 1000) % period);
     return { code: item.code, expiresInSeconds: secondsLeft, nextCode: item.nextCode };
+  }
+
+  function createGroup(name: string): string {
+    nextId += 1;
+    const group = { id: `group-${nextId}`, name };
+    state.groups.push(group);
+    return group.id;
   }
 
   function addFromUri(uri: string) {
@@ -183,9 +202,11 @@ export function installFakeBackend(config: BackendConfig): void {
         state.unlocked = true;
         return null;
       case 'unlock_vault':
-      case 'unlock_with_biometric':
         state.unlocked = true;
         return null;
+      case 'unlock_with_biometric':
+        // As if Android's prompt, which no screenshot can show, was dismissed.
+        return fail('BiometricCancelled', 'Cancelled.');
       case 'lock_vault':
         state.unlocked = false;
         return null;
@@ -207,7 +228,36 @@ export function installFakeBackend(config: BackendConfig): void {
           otpType: item.otpType,
           digits: item.digits,
           period: item.period,
+          groupId: item.groupId ?? null,
         }));
+      case 'list_groups':
+        return state.groups;
+      case 'create_group':
+        return createGroup(String(args.name));
+      case 'rename_group': {
+        const { groupId } = args;
+        const newId = createGroup(String(args.name));
+        state.groups = state.groups.filter((group) => group.id !== groupId);
+        for (const item of state.entries) if (item.groupId === groupId) item.groupId = newId;
+        return newId;
+      }
+      case 'delete_group':
+        state.groups = state.groups.filter((group) => group.id !== args.groupId);
+        for (const item of state.entries) if (item.groupId === args.groupId) delete item.groupId;
+        return null;
+      case 'delete_group_and_entries':
+      case 'delete_group_and_entries_with_biometric':
+        state.groups = state.groups.filter((group) => group.id !== args.groupId);
+        state.entries = state.entries.filter((item) => item.groupId !== args.groupId);
+        return null;
+      case 'move_entries': {
+        const ids = args.entryIds as string[];
+        for (const item of state.entries.filter(({ id }) => ids.includes(id))) {
+          if (args.groupId === null) delete item.groupId;
+          else item.groupId = args.groupId as string;
+        }
+        return null;
+      }
       case 'get_current_code':
         return codeOf(args.entryId);
       case 'add_entry_from_uri':

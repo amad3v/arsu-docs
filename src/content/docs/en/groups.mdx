@@ -1,0 +1,89 @@
+---
+title: Sort accounts into groups
+description: Sort your accounts under headings you can collapse, move them between groups, and rename or delete a group without losing its accounts.
+section: use
+order: 4
+---
+
+import Screenshot from '@cpt/Screenshot.astro';
+
+With many accounts, groups keep the list tidy: each group is a heading with its accounts under it, and you can collapse the ones you don't need. Groups are optional: without any, the list stays a plain one.
+
+<Screenshot
+  scene="groups-collapsed"
+  alt="The account list: three groups, two of them collapsed, then the accounts without a group, then an empty group"
+/>
+
+An account is in one group at most. The list shows, in this order:
+
+1. The groups that have accounts.
+2. The accounts without a group, always in sight.
+3. The empty groups.
+
+## Create, rename or delete groups
+
+Open **Settings**, then **Groups**.
+
+- **To create a group:** type its name in **New group**, then choose **Add**. A name can have up to 50 characters, and two groups can't have the same one, even with different capitals.
+- **To rename a group:** choose the pencil next to it.
+- **To delete a group:** choose the bin next to it (see [Delete a group](#delete-a-group)).
+
+<Screenshot
+  scene="groups"
+  alt="The Groups screen, with a field for a new group and each group's number of accounts"
+/>
+
+## Move an account
+
+Open the account's **⋮** menu, choose **Move to group**, then the group.
+
+<Screenshot scene="group-move" alt="Choosing the group an account goes to" />
+
+To take it out of its group, choose **Leave group** in the same menu. The account stays in your list, without a group. If you didn't mean to, choose **Undo** in the message that follows. It stays for 10 seconds or, on a phone, until you open something else.
+
+<Screenshot
+  scene="group-undo"
+  alt="The message after an account left its group, with an Undo button"
+/>
+
+### By swiping, on a phone
+
+- **Swipe the account to the right** to choose its group.
+- **Swipe it to the left** to take it out of its group, which you can undo the same way.
+
+Start the swipe away from the screen's edges, where Android's back gesture is.
+
+<Screenshot
+  scene="group-swipe"
+  only="phone"
+  alt="An account's row being swiped to the right, uncovering a folder icon"
+/>
+
+### Several at once
+
+Choose **Add accounts** next to a group's name (**+** on a phone), tick the accounts, and confirm. Accounts that are in another group move to this one.
+
+<Screenshot scene="group-add-accounts" alt="The Add accounts dialog, with two accounts ticked" />
+
+## Collapse groups
+
+Choose a group's name to collapse it, and again to open it. To always see one group and no more, turn on **Open one group at a time** in **Settings → Groups**: opening a group then closes the other. The accounts without a group stay in sight.
+
+[Searching](/docs/using-codes/#find-an-account) looks in collapsed groups too.
+
+## Delete a group
+
+In **Settings → Groups**, choose the bin next to the group. **Its accounts stay** in your list, without a group.
+
+To delete the accounts as well, tick **Also delete the accounts in this group** (the box says how many there are). Arsu then asks for your **master password** (or, on Android with biometric unlock on, your biometrics). **This can't be undone**, so first turn two-factor authentication off on each service, or make sure you have another way in.
+
+<Screenshot
+  scene="group-delete"
+  alt="Deleting a group with its accounts ticked, which asks for the master password"
+/>
+
+## Groups on your other devices
+
+[Sync](/docs/sync/) keeps your groups the same on all your devices, and an [encrypted backup](/docs/import-export/) holds them too.
+
+The first group you create, like any other change, upgrades a vault made by Arsu 1.2.4 or earlier, which those versions can't open afterwards. See [Older versions and your vault](/docs/vault-versions/).

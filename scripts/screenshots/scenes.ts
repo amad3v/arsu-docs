@@ -14,6 +14,9 @@ export type Step =
   | { click: string; role?: 'button' | 'menuitem' | 'tab' | 'switch'; exact?: boolean }
   | { hover: string; role: 'menuitem' }
   | { fill: string; text: string; by?: 'label' | 'placeholder' }
+  | { check: string }
+  /** Drags an account's row by that many px, and holds it there unless `release`. */
+  | { swipe: string; by: number; release?: boolean }
   | { settle: number };
 
 export interface Plan {
@@ -42,6 +45,9 @@ const fill = (label: string, text: string, by: 'label' | 'placeholder' = 'label'
 
 const PASSWORD = 'correct horse battery staple';
 
+/** A row to swipe, by the button that copies its code. */
+const SWIPED_ROW = 'Copy the code for Amber Forum';
+
 /** A row's "⋮" button, named after the account as the row shows it. */
 const ROW_ACTIONS = 'More actions for Palmyra Bank (a.rivera@palmyra.example)';
 
@@ -51,6 +57,8 @@ const PHONE_SETTINGS = click('Settings');
 const PHONE_SYNC = [PHONE_SETTINGS, click('Sync with your devices')];
 const PHONE_ABOUT = [PHONE_SETTINGS, click('About Arsu')];
 const DESKTOP_SETTINGS = click('Settings');
+const PHONE_GROUPS = [PHONE_SETTINGS, click('Groups')];
+const DESKTOP_GROUPS = [DESKTOP_SETTINGS, click('Groups…', { role: 'menuitem' })];
 const DESKTOP_ABOUT = [DESKTOP_SETTINGS, click('About Arsu', { role: 'menuitem' })];
 
 type Backend = (config: BackendConfig) => void;
@@ -95,6 +103,12 @@ const invitationPicture: Backend = (config) => {
   config.imagePng = qrPngBase64(INVITATION_QR_TEXT);
 };
 
+const emptyGroup: Backend = (config) => {
+  config.groups = [...config.groups, { id: 'travel', name: 'Travel' }];
+};
+
+const COLLAPSE_TWO = [click('Personal 2', { exact: true }), click('Work 3', { exact: true })];
+
 export const SCENES: Scene[] = [
   {
     id: 'create-vault',
@@ -116,9 +130,82 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'dashboard',
-    description: 'The unlocked vault: every account with its current code and countdown.',
+    description:
+      'The unlocked vault: every account with its current code and countdown, sorted into groups.',
     phone: { steps: [] },
     desktop: { steps: [] },
+  },
+  {
+    id: 'groups-collapsed',
+    description:
+      'The whole order of the list: groups, two of them collapsed, accounts without a group, and an empty group.',
+    phone: { backend: emptyGroup, steps: COLLAPSE_TWO },
+    desktop: { backend: emptyGroup, steps: COLLAPSE_TWO },
+  },
+  {
+    id: 'groups',
+    description: 'The Groups screen: create, rename and delete groups.',
+    phone: { steps: PHONE_GROUPS },
+    desktop: { steps: DESKTOP_GROUPS },
+  },
+  {
+    id: 'group-delete',
+    description: 'Deleting a group together with its accounts, which asks for the master password.',
+    phone: {
+      steps: [
+        ...PHONE_GROUPS,
+        click('Delete Work'),
+        { check: 'Also delete the 3 accounts in this group' },
+      ],
+    },
+    desktop: {
+      steps: [
+        ...DESKTOP_GROUPS,
+        click('Delete Work'),
+        { check: 'Also delete the 3 accounts in this group' },
+      ],
+    },
+  },
+  {
+    id: 'group-move',
+    description: 'Choosing the group an account goes to, among those it is not in.',
+    phone: { steps: [click(ROW_ACTIONS), click('Move to group')] },
+    desktop: { steps: [click(ROW_ACTIONS), click('Move to group…', { role: 'menuitem' })] },
+  },
+  {
+    id: 'group-swipe',
+    description: "Swiping an account's row to the right, to choose its group.",
+    phone: { steps: [{ swipe: SWIPED_ROW, by: 110 }] },
+  },
+  {
+    id: 'group-undo',
+    description: 'After an account left its group: the message that says so, with Undo.',
+    phone: { steps: [{ swipe: SWIPED_ROW, by: -110, release: true }, { settle: 500 }] },
+    desktop: {
+      steps: [
+        click('More actions for Amber Forum'),
+        click('Leave group', { role: 'menuitem' }),
+        { settle: 500 },
+      ],
+    },
+  },
+  {
+    id: 'group-add-accounts',
+    description: 'Adding several accounts to a group at once.',
+    phone: {
+      steps: [
+        click('Add accounts to Personal'),
+        { check: 'Basalt Storage' },
+        { check: 'Caravan Cloud' },
+      ],
+    },
+    desktop: {
+      steps: [
+        click('Add accounts to Personal'),
+        { check: 'Basalt Storage' },
+        { check: 'Caravan Cloud' },
+      ],
+    },
   },
   {
     id: 'search',
@@ -173,7 +260,8 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'entry-actions',
-    description: 'The actions of one account: show its QR code, or delete it.',
+    description:
+      'The actions of one account: show its QR code, move it to a group, take it out of its own, or delete it.',
     phone: { steps: [click(ROW_ACTIONS)] },
     desktop: { steps: [click(ROW_ACTIONS)] },
   },
@@ -291,7 +379,7 @@ export const SCENES: Scene[] = [
   {
     id: 'settings',
     description:
-      'Settings: theme, how soon the vault locks itself, and when copied codes are cleared.',
+      'Settings: theme, how soon the vault locks itself, when copied codes are cleared, and groups.',
     phone: { backend: phoneBiometric(true), steps: [PHONE_SETTINGS] },
     desktop: { steps: [DESKTOP_SETTINGS] },
   },
@@ -315,12 +403,12 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'biometric-unlock',
-    description: 'The unlock screen with fingerprint or face unlock turned on.',
+    description: 'The unlock screen with biometric unlock turned on.',
     phone: { backend: lockedWithBiometric, steps: [] },
   },
   {
     id: 'biometric-offer',
-    description: 'Offered after unlocking with the password: turn on fingerprint or face unlock.',
+    description: 'Offered after unlocking with the password: turn on biometric unlock.',
     phone: {
       backend: lockedOfferingBiometric,
       steps: [fill('Master password', PASSWORD), click('Unlock'), { settle: 600 }],
@@ -328,12 +416,12 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'biometric-enable',
-    description: 'Turning on fingerprint or face unlock in Settings asks for the master password.',
+    description: 'Turning on biometric unlock in Settings asks for the master password.',
     phone: {
       backend: phoneBiometric(false),
       steps: [
         PHONE_SETTINGS,
-        click('Unlock with fingerprint or face', { role: 'switch' }),
+        click('Unlock with biometrics', { role: 'switch' }),
         fill('Master password', PASSWORD),
       ],
     },

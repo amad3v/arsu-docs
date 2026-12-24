@@ -2,7 +2,7 @@
 title: Sync your devices
 description: Keep the same accounts on all your phones and computers without any network, over Bluetooth or with an encrypted sync file you move yourself.
 section: use
-order: 5
+order: 6
 ---
 
 import Screenshot from '@cpt/Screenshot.astro';
@@ -13,11 +13,13 @@ Arsu keeps one vault the same on all your phones and computers **without any net
 - Deleted accounts are deleted everywhere.
 - Counter-based (HOTP) counters never go back.
 - An account added on two devices ends up there once.
+- [Groups](/docs/groups/), and the accounts in them, are the same everywhere.
 
 Each device keeps its own master password. Sync is optional: with a single device, you need none of it.
 
 ## What you need
 
+- **The same vault version** on both devices (**Settings → About Arsu → Details**): keep Arsu up to date on all of them. Otherwise nothing is merged. See [Older versions and your vault](/docs/vault-versions/#sync-needs-the-same-vault-version).
 - **Bluetooth LE** on both devices, and both vaults unlocked.
 - **On Linux:** BlueZ (the `bluez` package), with the Bluetooth service running (`systemctl enable --now bluetooth`). To be the device that waits, the adapter must be able to advertise, as nearly every built-in adapter and recent USB dongle can.
 - **On Android:** the **Nearby devices** permission (Android 12 and later), or Location (Android 8 to 11, where Bluetooth scanning needs it; Location must then be turned on). Arsu asks the first time it needs it. A phone whose Bluetooth can't advertise can still find the others and join them; it just can't be the one that waits.
@@ -71,6 +73,8 @@ A device that waits keeps serving your devices one after another until you leave
 - **To sync:** choose **Sync file** next to a device to save a file for it, then open it on that device with **Open a sync file**.
 
 A sync file (`.arsu`) is encrypted for the one device it's meant for, so it's safe to move over any channel: email, a USB stick, a messaging app.
+
+Files made before an update that changes the vault version must be made again after it.
 
 ## Remove a device
 

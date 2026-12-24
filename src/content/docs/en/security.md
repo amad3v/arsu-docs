@@ -2,7 +2,7 @@
 title: Security
 description: How Arsu protects your two-factor secrets, from its encryption to its interface, what it can't protect against, and how to report a vulnerability.
 section: reference
-order: 2
+order: 3
 ---
 
 ## The vault's encryption

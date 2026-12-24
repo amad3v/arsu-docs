@@ -25,7 +25,8 @@ export interface HomeCopy {
 const en: HomeCopy = {
   headline: 'Your two-factor codes, offline.',
   lead: 'Arsu keeps your two-factor accounts in an encrypted vault on your own device and shows their codes. No account, no cloud, no tracking: it never touches the network. For Linux and Android.',
-  shotAlt: 'Arsu showing a list of accounts with their current six-digit codes',
+  shotAlt:
+    'Arsu showing a list of accounts, sorted into groups, with their current six-digit codes',
   featuresTitle: 'What it does',
   features: [
     {
@@ -44,9 +45,9 @@ const en: HomeCopy = {
       body: 'Pair your phones and computers once, then sync them directly over Bluetooth, or with an encrypted file you carry yourself.',
     },
     {
-      icon: 'i-ph-keyboard',
-      title: 'Quick from the keyboard',
-      body: 'Type to search, arrows to choose, Enter to copy. On the phone, one tap copies a code.',
+      icon: 'i-ph-folders',
+      title: 'Quick to find',
+      body: 'Sort your accounts into groups, or type to search, arrows to choose, Enter to copy. On the phone, one tap copies a code.',
     },
     {
       icon: 'i-ph-clipboard',

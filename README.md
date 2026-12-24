@@ -32,7 +32,7 @@ pnpm lint && pnpm fmt:check && pnpm check && pnpm build
 
 ## Screenshots
 
-`pnpm screenshots` renders the app's real interface (from a checkout of the arsu repository next to this one, or `ARSU_DIR`) in a browser, against a fake backend with made-up accounts, as a phone and as a computer, in light and dark. See `scripts/screenshots/README.md`. Run it again after a release that changes the interface.
+`pnpm screenshots` renders the app's real interface (from a checkout of the arsu repository in `../arsu-public`, or `ARSU_DIR`) in a browser, against a fake backend with made-up accounts, as a phone and as a computer, in light and dark. See `scripts/screenshots/README.md`. Run it again after a release that changes the interface.
 
 ## Adding a language
 

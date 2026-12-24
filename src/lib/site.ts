@@ -21,7 +21,7 @@ export const APP_NAME = 'Arsu';
  * Only a fallback: the build reads the latest release's version from GitHub
  * (see release.ts). Keep it roughly current for offline builds.
  */
-export const APP_VERSION = '1.2.4';
+export const APP_VERSION = '2.0.0';
 
 export const REPO_URL = 'https://github.com/amad3v/arsu';
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;

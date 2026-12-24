@@ -14,7 +14,7 @@ node scripts/screenshots/run.ts
 Needs Node 26 (it runs the TypeScript directly), the `playwright` package of
 this repo with a Chromium in `~/.cache/ms-playwright`, the `qrencode` program
 (it draws the fake QR codes), and an arsu checkout with its dependencies
-installed (`pnpm install` there). The checkout is `../arsu` unless `ARSU_DIR`
+installed (`pnpm install` there). The checkout is `../arsu-public` unless `ARSU_DIR`
 says otherwise:
 
 ```sh
@@ -29,6 +29,9 @@ node scripts/screenshots/run.ts --scene sync-invite --platform phone --theme dar
 
 `CHROMIUM_PATH` picks the browser executable by hand; without it Playwright's own
 browser is used, or else the newest full Chromium in its cache.
+
+About shows the version in the checkout's `package.json`: take the screenshots
+from a release's checkout before publishing them.
 
 The runner starts arsu's dev server on a free port and stops it at the end. It
 changes nothing in the arsu checkout (Vite keeps its dependency cache in arsu's
@@ -57,7 +60,7 @@ says Android; the runner sets that for the phone.
 
 - `fake-backend.ts`: the stand-in for arsu's Rust commands (`window.__TAURI_INTERNALS__`).
 - `data.ts`: the fictional vault, devices and QR codes.
-- `scenes.ts`: every scene, as data (steps to click and fill). To add one, add an entry.
+- `scenes.ts`: every scene, as data (steps to click, fill, tick and swipe). To add one, add an entry.
 - `run.ts`: the runner.
 
 When arsu adds a command the frontend calls, the runner prints

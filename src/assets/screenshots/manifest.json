@@ -64,10 +64,158 @@
         "phone",
         "desktop"
       ],
-      "description": "The unlocked vault: every account with its current code and countdown.",
+      "description": "The unlocked vault: every account with its current code and countdown, sorted into groups.",
       "labels": {
         "phone": [],
         "desktop": []
+      },
+      "fields": {
+        "phone": [],
+        "desktop": []
+      }
+    },
+    {
+      "id": "groups-collapsed",
+      "platforms": [
+        "phone",
+        "desktop"
+      ],
+      "description": "The whole order of the list: groups, two of them collapsed, accounts without a group, and an empty group.",
+      "labels": {
+        "phone": [
+          "Personal 2",
+          "Work 3"
+        ],
+        "desktop": [
+          "Personal 2",
+          "Work 3"
+        ]
+      },
+      "fields": {
+        "phone": [],
+        "desktop": []
+      }
+    },
+    {
+      "id": "groups",
+      "platforms": [
+        "phone",
+        "desktop"
+      ],
+      "description": "The Groups screen: create, rename and delete groups.",
+      "labels": {
+        "phone": [
+          "Settings",
+          "Groups"
+        ],
+        "desktop": [
+          "Settings",
+          "Groups…"
+        ]
+      },
+      "fields": {
+        "phone": [],
+        "desktop": []
+      }
+    },
+    {
+      "id": "group-delete",
+      "platforms": [
+        "phone",
+        "desktop"
+      ],
+      "description": "Deleting a group together with its accounts, which asks for the master password.",
+      "labels": {
+        "phone": [
+          "Settings",
+          "Groups",
+          "Delete Work",
+          "Also delete the 3 accounts in this group"
+        ],
+        "desktop": [
+          "Settings",
+          "Groups…",
+          "Delete Work",
+          "Also delete the 3 accounts in this group"
+        ]
+      },
+      "fields": {
+        "phone": [],
+        "desktop": []
+      }
+    },
+    {
+      "id": "group-move",
+      "platforms": [
+        "phone",
+        "desktop"
+      ],
+      "description": "Choosing the group an account goes to, among those it is not in.",
+      "labels": {
+        "phone": [
+          "More actions for Palmyra Bank (a.rivera@palmyra.example)",
+          "Move to group"
+        ],
+        "desktop": [
+          "More actions for Palmyra Bank (a.rivera@palmyra.example)",
+          "Move to group…"
+        ]
+      },
+      "fields": {
+        "phone": [],
+        "desktop": []
+      }
+    },
+    {
+      "id": "group-swipe",
+      "platforms": [
+        "phone"
+      ],
+      "description": "Swiping an account's row to the right, to choose its group.",
+      "labels": {
+        "phone": []
+      },
+      "fields": {
+        "phone": []
+      }
+    },
+    {
+      "id": "group-undo",
+      "platforms": [
+        "phone",
+        "desktop"
+      ],
+      "description": "After an account left its group: the message that says so, with Undo.",
+      "labels": {
+        "phone": [],
+        "desktop": [
+          "More actions for Amber Forum",
+          "Leave group"
+        ]
+      },
+      "fields": {
+        "phone": [],
+        "desktop": []
+      }
+    },
+    {
+      "id": "group-add-accounts",
+      "platforms": [
+        "phone",
+        "desktop"
+      ],
+      "description": "Adding several accounts to a group at once.",
+      "labels": {
+        "phone": [
+          "Add accounts to Personal",
+          "Basalt Storage",
+          "Caravan Cloud"
+        ],
+        "desktop": [
+          "Add accounts to Personal",
+          "Basalt Storage",
+          "Caravan Cloud"
+        ]
       },
       "fields": {
         "phone": [],
@@ -181,7 +329,7 @@
         "phone",
         "desktop"
       ],
-      "description": "The actions of one account: show its QR code, or delete it.",
+      "description": "The actions of one account: show its QR code, move it to a group, take it out of its own, or delete it.",
       "labels": {
         "phone": [
           "More actions for Palmyra Bank (a.rivera@palmyra.example)"
@@ -381,7 +529,7 @@
         "phone",
         "desktop"
       ],
-      "description": "Settings: theme, how soon the vault locks itself, and when copied codes are cleared.",
+      "description": "Settings: theme, how soon the vault locks itself, when copied codes are cleared, and groups.",
       "labels": {
         "phone": [
           "Settings"
@@ -466,7 +614,7 @@
       "platforms": [
         "phone"
       ],
-      "description": "The unlock screen with fingerprint or face unlock turned on.",
+      "description": "The unlock screen with biometric unlock turned on.",
       "labels": {
         "phone": []
       },
@@ -479,7 +627,7 @@
       "platforms": [
         "phone"
       ],
-      "description": "Offered after unlocking with the password: turn on fingerprint or face unlock.",
+      "description": "Offered after unlocking with the password: turn on biometric unlock.",
       "labels": {
         "phone": [
           "Unlock"
@@ -496,11 +644,11 @@
       "platforms": [
         "phone"
       ],
-      "description": "Turning on fingerprint or face unlock in Settings asks for the master password.",
+      "description": "Turning on biometric unlock in Settings asks for the master password.",
       "labels": {
         "phone": [
           "Settings",
-          "Unlock with fingerprint or face"
+          "Unlock with biometrics"
         ]
       },
       "fields": {

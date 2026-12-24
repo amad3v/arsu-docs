@@ -5,7 +5,7 @@
 
 import { execFileSync } from 'node:child_process';
 
-import type { BackendConfig, FakeEntry } from './fake-backend.ts';
+import type { BackendConfig, FakeEntry, FakeGroup } from './fake-backend.ts';
 
 /**
  * The frozen "now": 09:41:40 UTC on a fixed day. Its epoch second is 40 mod 60,
@@ -36,28 +36,43 @@ function entry(
   };
 }
 
+/** The account groups; the accounts in none are listed after them. */
+export const GROUPS: FakeGroup[] = [
+  { id: 'finance', name: 'Finance' },
+  { id: 'personal', name: 'Personal' },
+  { id: 'work', name: 'Work' },
+];
+
 export const ENTRIES: FakeEntry[] = [
-  entry('0001', 'Northwind Mail', 'alex.rivera@northwind.example', '482915', '730164'),
+  entry('0001', 'Northwind Mail', 'alex.rivera@northwind.example', '482915', '730164', {
+    groupId: 'personal',
+  }),
   entry('0002', 'Caravan Cloud', 'alex.rivera', '917305', '264851'),
-  entry('0003', 'Palmyra Bank', 'a.rivera@palmyra.example', '350286', '118947'),
-  entry('0004', 'Oasis Git', 'arivera', '276431', '905512'),
+  entry('0003', 'Palmyra Bank', 'a.rivera@palmyra.example', '350286', '118947', {
+    groupId: 'finance',
+  }),
+  entry('0004', 'Oasis Git', 'arivera', '276431', '905512', { groupId: 'work' }),
   entry('0005', 'Dune VPN', 'alex@dunevpn.example', '58203947', '16740382', {
     digits: 8,
     algorithm: 'sha256',
     secretBase32: 'KRSXG5CTMVRXEZLUKN2XAZLSOQ',
+    groupId: 'work',
   }),
-  entry('0006', 'Amber Forum', 'alexr', '843019', '571226'),
+  entry('0006', 'Amber Forum', 'alexr', '843019', '571226', { groupId: 'personal' }),
   entry('0007', 'Juniper Registry', 'alex.rivera', '294760', null, {
     otpType: 'hotp',
     period: null,
     counter: 7,
+    groupId: 'work',
   }),
   entry('0008', 'Basalt Storage', 'rivera.alex@basalt.example', '671048', '389705'),
 ];
 
 /** The accounts an import adds, for the import summary. */
 export const IMPORTED: FakeEntry[] = [
-  entry('0101', 'Cobalt Pay', 'alex.rivera@cobalt.example', '125908', '640371'),
+  entry('0101', 'Cobalt Pay', 'alex.rivera@cobalt.example', '125908', '640371', {
+    groupId: 'finance',
+  }),
   entry('0102', 'Meridian Notes', 'alexr', '772436', '018594'),
   entry('0103', 'Tamarind Wiki', 'arivera', '439821', '256170'),
 ];
@@ -103,8 +118,51 @@ export function qrPngBase64(text: string): string {
   return qrencode('PNG', text).toString('base64');
 }
 
-/** The fake backend's starting state; each scene overrides what it needs. */
-export function baseConfig(): BackendConfig {
+/** What About and the diagnostic report say of the app and the device it runs on. */
+function appDetails(
+  platform: 'phone' | 'desktop',
+  version: string,
+): { about: BackendConfig['about']; environment: string } {
+  const phone = platform === 'phone';
+  const vaultVersion = 3;
+  const about = {
+    name: 'Arsu',
+    version,
+    tauriVersion: '2.13.0',
+    webviewName: phone ? 'Android System WebView' : 'WebKitGTK',
+    webviewVersion: phone ? '140.0.7339.51' : '2.50.1',
+    vaultVersion,
+    vaultPath: phone ? null : '/home/alex/.local/share/arsu/vault',
+    settingsPath: phone ? null : '/home/alex/.config/arsu/settings.json',
+  };
+  const environment = {
+    app: {
+      name: 'Arsu',
+      version,
+      build: 'release',
+      commit: '4f1c9ab',
+      vault_version: vaultVersion,
+    },
+    os: phone
+      ? { name: 'Android', version: '14', detail: 'API 34' }
+      : { name: 'Linux', version: 'Debian GNU/Linux 13 (trixie)', detail: '6.12.30-amd64' },
+    ...(phone ? { device: { maker: 'Google', model: 'Pixel 8' } } : {}),
+    arch: phone ? 'aarch64' : 'x86_64',
+    locale: 'en-US',
+    runtime: {
+      tauri: about.tauriVersion,
+      webview: `${about.webviewName} ${about.webviewVersion}`,
+    },
+  };
+  return { about, environment: JSON.stringify(environment, null, 2) };
+}
+
+/**
+ * The fake backend's starting state; each scene overrides what it needs.
+ * `version` is the app's, which About shows.
+ */
+export function baseConfig(platform: 'phone' | 'desktop', version: string): BackendConfig {
+  const { about, environment } = appDetails(platform, version);
   const entryQr: Record<string, string> = {};
   for (const item of ENTRIES) entryQr[item.id] = qrSvg(otpauthUri(item));
 
@@ -115,8 +173,10 @@ export function baseConfig(): BackendConfig {
     theme: 'light',
     autoLockMinutes: 5,
     clipboardClearSeconds: 30,
+    oneGroupOpen: false,
     biometric: { supported: false, available: false, reason: 'unsupported', enabled: false },
     entries: ENTRIES,
+    groups: GROUPS,
     imported: IMPORTED,
     entryQr,
     devices: [
@@ -156,20 +216,11 @@ export function baseConfig(): BackendConfig {
       duplicates: [{ label: 'Oasis Git (arivera)', reason: 'Already in the vault.' }],
     },
     imagePng: null,
-    about: {
-      name: 'Arsu',
-      version: '1.2.3',
-      tauriVersion: '2.12.0',
-      webviewName: 'WebKitGTK',
-      webviewVersion: '2.50.1',
-      vaultPath: '/home/alex/.local/share/arsu/vault.arsu',
-      settingsPath: '/home/alex/.config/arsu/settings.json',
-    },
+    about,
     diagnostic: {
       fileName: 'arsu-diagnostic-20260614-094140.zip',
       bytes: 2_431,
-      environment:
-        'Arsu 1.2.3\nTauri 2.12.0\nWebKitGTK 2.50.1\nLinux x86_64\nLocale en-US\nVault: version 3, 8 entries',
+      environment,
       records: 3,
       latestRecords: 3,
       latest:

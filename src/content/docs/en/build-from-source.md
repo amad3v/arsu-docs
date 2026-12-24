@@ -2,7 +2,7 @@
 title: Build from source
 description: Build Arsu yourself for Linux and Android from its source code, with Rust, Node.js, pnpm and the Tauri prerequisites.
 section: reference
-order: 4
+order: 5
 ---
 
 Arsu is built with [Tauri](https://tauri.app): a Rust core and a SolidJS interface. Its source is on [GitHub](https://github.com/amad3v/arsu).

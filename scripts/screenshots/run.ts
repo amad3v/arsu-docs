@@ -4,10 +4,10 @@
 //
 //   node scripts/screenshots/run.ts [--scene id] [--platform phone|desktop] [--theme light|dark]
 //
-// ARSU_DIR points at the arsu checkout (default: ../arsu next to this repo).
+// ARSU_DIR points at the arsu checkout (default: ../arsu-public next to this repo).
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -29,8 +29,13 @@ type ThemeName = 'light' | 'dark';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const websiteDir = resolve(here, '../..');
-const arsuDir = resolve(env.ARSU_DIR ?? join(websiteDir, '../arsu'));
+const arsuDir = resolve(env.ARSU_DIR ?? join(websiteDir, '../arsu-public'));
 const outDir = join(websiteDir, 'src/assets/screenshots');
+
+/** The checkout's version, for the screens that show it. */
+const { version: arsuVersion } = JSON.parse(
+  readFileSync(join(arsuDir, 'package.json'), 'utf8'),
+) as { version: string };
 
 const PLATFORMS: Platform[] = ['phone', 'desktop'];
 const THEMES: ThemeName[] = ['light', 'dark'];
@@ -125,6 +130,22 @@ async function settle(page: Page, extraMs = 0): Promise<void> {
   await page.waitForTimeout(450 + extraMs);
 }
 
+/** Drags the row with the button `name` sideways with a finger, and lifts it if `release`. */
+async function swipe(page: Page, name: string, by: number, release: boolean): Promise<void> {
+  const box = await page.getByRole('button', { name }).first().boundingBox();
+  if (box === null) throw new Error(`nothing to swipe: ${name}`);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const session = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: object[]) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints } as never);
+  await touch('touchStart', [{ x, y }]);
+  for (let step = 1; step <= 10; step += 1) {
+    await touch('touchMove', [{ x: x + (by * step) / 10, y }]);
+  }
+  if (release) await touch('touchEnd', []);
+}
+
 async function runStep(page: Page, step: Step): Promise<void> {
   if ('click' in step) {
     await page
@@ -140,6 +161,12 @@ async function runStep(page: Page, step: Step): Promise<void> {
         ? page.getByPlaceholder(step.fill, { exact: true })
         : page.getByLabel(step.fill, { exact: true });
     await field.fill(step.text);
+  } else if ('check' in step) {
+    await page.getByRole('checkbox', { name: step.check }).check();
+    await settle(page);
+  } else if ('swipe' in step) {
+    await swipe(page, step.swipe, step.by, step.release ?? false);
+    await settle(page);
   } else {
     await settle(page, step.settle);
   }
@@ -168,7 +195,7 @@ async function takeScene(
       if (message.type() === 'error') problems.push(`console: ${message.text()}`);
     });
 
-    const config = baseConfig();
+    const config = baseConfig(platform, arsuVersion);
     config.theme = theme;
     plan.backend?.(config);
 
@@ -180,8 +207,8 @@ async function takeScene(
     await settle(page);
 
     for (const step of plan.steps) await runStep(page, step);
-    // Park the pointer, unless a hover is what the scene shows.
-    if (!plan.steps.some((step) => 'hover' in step)) await page.mouse.move(0, 0);
+    // Park the pointer, unless a hover or a swipe is what the scene shows.
+    if (!plan.steps.some((step) => 'hover' in step || 'swipe' in step)) await page.mouse.move(0, 0);
     await settle(page);
 
     const file = join(outDir, platform, theme, `${scene.id}.png`);
@@ -211,7 +238,13 @@ function manifestFor(scenes: Scene[]) {
         const plan = scene[platform];
         if (plan === undefined) continue;
         labels[platform] = plan.steps.flatMap((step) =>
-          'click' in step ? [step.click] : 'hover' in step ? [step.hover] : [],
+          'click' in step
+            ? [step.click]
+            : 'hover' in step
+              ? [step.hover]
+              : 'check' in step
+                ? [step.check]
+                : [],
         );
         fields[platform] = plan.steps.flatMap((step) => ('fill' in step ? [step.fill] : []));
       }
@@ -249,7 +282,7 @@ async function main(): Promise<void> {
   try {
     // The first load makes Vite bundle its dependencies, and may reload the page once.
     const warmUp = await browser.newPage();
-    await warmUp.addInitScript(installFakeBackend, baseConfig());
+    await warmUp.addInitScript(installFakeBackend, baseConfig('desktop', arsuVersion));
     await warmUp.goto(arsu.url, { waitUntil: 'networkidle' });
     await warmUp.waitForTimeout(2_000);
     await warmUp.close();

@@ -37,6 +37,8 @@ Each time Arsu saves the vault, it keeps the three versions before it, as `vault
 
 To go back to a previous version on Linux, quit Arsu, then rename the vault file to keep it aside, and copy `vault.bak.1` to `vault`. It opens with the master password it had then.
 
+To go back to an older Arsu, see [Older versions and your vault](/docs/vault-versions/#go-back-to-an-older-arsu).
+
 ## Your master password
 
 It **can't be recovered or reset**, and neither can the accounts without it. Keep your services' recovery codes somewhere safe too.
