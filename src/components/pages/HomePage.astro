@@ -6,7 +6,7 @@ import { useTranslations } from '@i18n/ui';
 import Page from '@layouts/Page.astro';
 import { docHref } from '@lib/docs';
 import { latestRelease } from '@lib/release';
-import { APP_NAME, REPO_URL, SITE_URL } from '@lib/site';
+import { APP_NAME, REPO_URL, SITE_URL, sitePath } from '@lib/site';
 
 import type { Locale } from '@i18n/config';
 
@@ -52,7 +52,7 @@ const jsonLd = [
     <section class="page-x pt-10 lg:pt-20 sm:pt-16">
       <div class="mx-auto text-center max-w-3xl">
         <img
-          src="/favicon.svg"
+          src={sitePath('/favicon.svg')}
           alt=""
           width="72"
           height="72"
@@ -74,7 +74,7 @@ const jsonLd = [
             {t('home.cta.manual')}
           </a>
         </div>
-        <p class="subtle mt-4">{t('home.free')} · v<span data-release="version">{release.version}</span></p>
+        <p class="subtle mt-4">{t('home.free')} · v{release.version}</p>
       </div>
       <HeroShot scene="dashboard" alt={copy.shotAlt} />
     </section>

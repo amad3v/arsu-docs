@@ -1,12 +1,13 @@
 // Runs on every page as it is prerendered (build time; nothing runs in the
-// browser): links to other sites open in a new tab, and say so to screen
-// readers. Links within the site are left alone.
+// browser). Links to other sites open in a new tab, and say so to screen
+// readers. The manual's links to its own pages, written from the site's root
+// ("/docs/sync/"), get the path the site is served under.
 
 import { defineMiddleware } from 'astro:middleware';
 
-import { DEFAULT_LOCALE, isLocale } from '@i18n/config';
+import { localeOf } from '@i18n/config';
 import { useTranslations } from '@i18n/ui';
-import { SITE_URL } from '@lib/site';
+import { BASE_PATH, SITE_URL, sitePath } from '@lib/site';
 
 const SITE_HOST = new URL(SITE_URL).host;
 
@@ -42,14 +43,22 @@ export function openExternalLinksInNewTabs(html: string, note: string): string {
   return out + html.slice(last);
 }
 
+/** An <a> tag whose href is a path from the root. */
+const ROOT_LINK = /(<a\b[^>]*?\shref=")(\/(?!\/)[^"]*)"/g;
+
+/** Every link in `html` to a path outside the site's base is moved under it. */
+export function addBaseToLinks(html: string): string {
+  return html.replace(ROOT_LINK, (tag, before: string, path: string) =>
+    path.startsWith(`${BASE_PATH}/`) ? tag : `${before}${sitePath(path)}"`,
+  );
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const response = await next();
   if (!(response.headers.get('content-type') ?? '').includes('text/html')) return response;
-  const first = context.url.pathname.split('/')[1];
-  const locale = isLocale(first) ? first : DEFAULT_LOCALE;
   const html = openExternalLinksInNewTabs(
-    await response.text(),
-    useTranslations(locale)('nav.newTab'),
+    addBaseToLinks(await response.text()),
+    useTranslations(localeOf(context.url.pathname))('nav.newTab'),
   );
   return new Response(html, {
     status: response.status,

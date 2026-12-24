@@ -8,7 +8,7 @@ import { defineConfig } from 'astro/config';
 import { generateHydrationScript } from 'solid-js/web';
 
 import { DEFAULT_LOCALE, LOCALE_CODES, LOCALES } from './src/i18n/config';
-import { SITE_URL } from './src/lib/site';
+import { BASE_PATH, SITE_URL } from './src/lib/site';
 
 /**
  * The CSP hash of the script Solid puts in each page with an island, to replay
@@ -22,14 +22,15 @@ function solidHydrationScriptHash(): `sha256-${string}` {
 }
 
 export default defineConfig({
-  site: SITE_URL,
+  site: new URL(SITE_URL).origin,
+  base: BASE_PATH === '' ? '/' : BASE_PATH,
   // Every page is a folder with an index.html, and its canonical URL ends in "/".
   trailingSlash: 'always',
   build: { format: 'directory' },
   i18n: {
     locales: [...LOCALE_CODES],
     defaultLocale: DEFAULT_LOCALE,
-    // English at the root (/docs/install/); any other language under its code (/fr/docs/install/).
+    // English at the root (docs/install/); any other language under its code (fr/docs/install/).
     routing: { prefixDefaultLocale: false },
   },
   integrations: [

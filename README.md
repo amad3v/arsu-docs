@@ -1,6 +1,6 @@
-# Arsu website
+# Arsu docs
 
-The website and user manual of [Arsu](https://github.com/amad3v/arsu), the offline TOTP/HOTP authenticator for Linux and Android. It's a static site, served at <https://arsu.amad3v.workers.dev>.
+The website and user manual of [Arsu](https://github.com/amad3v/arsu), the offline TOTP/HOTP authenticator for Linux and Android. It's a static site, served at <https://amad3v.github.io/arsu/>.
 
 Built with [Astro](https://astro.build), with [SolidJS](https://www.solidjs.com) and [Ark UI](https://ark-ui.com) for the few interactive parts (theme menu, phone menu) and [UnoCSS](https://unocss.dev) with the app's own colour tokens and shortcuts. Every page is rendered to HTML at build time, so search engines and link previews see the whole page, and it works without JavaScript.
 
@@ -8,7 +8,7 @@ Built with [Astro](https://astro.build), with [SolidJS](https://www.solidjs.com)
 
 ```sh
 pnpm install
-pnpm dev        # http://localhost:4321, with hot reload
+pnpm dev        # http://localhost:4321/arsu/, with hot reload
 pnpm build      # the site, in dist/
 pnpm preview    # serve dist/ as it will be served
 ```
@@ -29,7 +29,6 @@ pnpm lint && pnpm fmt:check && pnpm check && pnpm build
 | `src/lib/site.ts`          | The site's URL, the app's version, project links                                                        |
 | `src/assets/screenshots/`  | The app's screenshots, made by `scripts/screenshots` (see its README)                                   |
 | `scripts/og/`              | The link-preview image, `public/og.png`                                                                 |
-| `public/_headers`          | Cloudflare response headers                                                                             |
 
 ## Screenshots
 
@@ -49,18 +48,16 @@ The site uses only web features that [Baseline](https://web.dev/baseline) calls 
 
 ## Deploying
 
-The site is served by Cloudflare Workers as static assets (`wrangler.jsonc`), deployed by **Workers Builds** from this repository through Cloudflare's GitHub app:
+This repository holds the source; GitHub Pages serves the site from another one, [`amad3v/amad3v.github.io`](https://github.com/amad3v/amad3v.github.io), which only ever receives the built files. `.github/workflows/site.yml` does both parts:
 
-| Setting         | Value                                                     |
-| --------------- | --------------------------------------------------------- |
-| Build command   | `pnpm lint && pnpm fmt:check && pnpm check && pnpm build` |
-| Deploy command  | `npx wrangler deploy`                                     |
-| Preview command | `npx wrangler versions upload`                            |
-| Path            | `/`                                                       |
+1. **Build**, for every push and pull request: the checks above, then `pnpm build`.
+2. **Publish**, from `main` only and if the build passed: replaces the `arsu/` folder of the publishing repository with `dist/`, and puts `404.html` and `robots.txt` at its root, the only place they're read from.
 
-Everything is a static file except `/api/release.json`, served by a small Worker (`worker/index.ts`): Arsu's latest release from GitHub, cached for ten minutes. Pages read it to show the current version and download links, so a new Arsu release shows on the site without a rebuild; the values built into the HTML are the fallback. An optional `GITHUB_TOKEN` secret on the Worker raises GitHub's rate limit (60 requests an hour without one, plenty with the cache).
+The publish job pushes with a deploy key that can write to the publishing repository and nothing else: the secret `PAGES_DEPLOY_KEY` of the `pages` environment, which only `main` can use.
 
-A push to `main` goes live only if the build command passes; other branches get a preview URL. Node's version is in `.node-version`. `.github/workflows/checks.yml` runs the same checks on GitHub, for pull requests.
+The latest Arsu release (version and download links) is read from GitHub at build time. The workflow also runs every day, so a new release shows within a day; to have it at once, run it by hand (Actions → Site → Run workflow). A build to publish fails if the release can't be read, rather than going back to older links.
+
+To move the site, change `SITE_URL` in `src/lib/site.ts`, and `PAGES_REPO`, `SITE_DIR` and the environment's `url` in the workflow. Links in the manual are written from the site's root (`/docs/sync/`); the build adds the path the site is served under.
 
 ## License
 

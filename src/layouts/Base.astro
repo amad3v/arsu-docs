@@ -8,8 +8,8 @@ import '../styles/global.css';
 
 import { DEFAULT_LOCALE, LOCALE_CODES, LOCALES, localePath, stripLocale } from '@i18n/config';
 import Lightbox from '@cpt/Lightbox.astro';
-import ReleaseRefresh from '@cpt/ReleaseRefresh.astro';
 import { useTranslations } from '@i18n/ui';
+import { sitePath } from '@lib/site';
 
 import type { Locale } from '@i18n/config';
 
@@ -47,7 +47,7 @@ const alternates = translations.map((code) => ({
   hreflang: LOCALES[code].hreflang,
   href: new URL(localePath(code, bare), Astro.site).href,
 }));
-const ogImage = new URL('/og.png', Astro.site).href;
+const ogImage = new URL(sitePath('/og.png'), Astro.site).href;
 const structured = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : [jsonLd];
 ---
 
@@ -75,11 +75,11 @@ const structured = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : 
       )
     }
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={sitePath('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={sitePath('/favicon.ico')} sizes="32x32" />
+    <link rel="apple-touch-icon" href={sitePath('/apple-touch-icon.png')} />
+    <link rel="manifest" href={sitePath('/site.webmanifest')} />
+    <link rel="sitemap" href={sitePath('/sitemap-index.xml')} />
     <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
@@ -104,7 +104,7 @@ const structured = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : 
     }
 
     <!-- The theme, before the first paint: see public/theme.js. -->
-    <script is:inline src="/theme.js"></script>
+    <script is:inline src={sitePath('/theme.js')}></script>
   </head>
   <body class="flex flex-col min-h-dvh">
     <a
@@ -115,6 +115,5 @@ const structured = jsonLd === undefined ? [] : Array.isArray(jsonLd) ? jsonLd : 
     </a>
     <slot />
     <Lightbox locale={locale} />
-    <ReleaseRefresh />
   </body>
 </html>

@@ -9,6 +9,8 @@
 // Routes, the sitemap and hreflang links follow from this list. (A language
 // menu in the header is still to add, once there is a second language.)
 
+import { BASE_PATH, sitePath } from '../lib/site';
+
 export interface LocaleInfo {
   /** The language's own name, for the language menu. */
   label: string;
@@ -38,14 +40,21 @@ export function isLocale(value: string | undefined): value is Locale {
 
 /**
  * The URL of `path` (starting and ending with "/") in `locale`: the default
- * language at the root, the others under their code.
+ * language at the site's root, the others under their code.
  */
 export function localePath(locale: Locale, path: string): string {
-  return locale === DEFAULT_LOCALE ? path : `/${locale}${path}`;
+  return sitePath(locale === DEFAULT_LOCALE ? path : `/${locale}${path}`);
 }
 
-/** `path` without its language prefix, so it can be put in another language. */
-export function stripLocale(path: string): string {
+/** The language of a page, from its URL path. */
+export function localeOf(pathname: string): Locale {
+  const first = pathname.slice(BASE_PATH.length).split('/')[1];
+  return isLocale(first) ? first : DEFAULT_LOCALE;
+}
+
+/** A page's URL path without the site's base and its language, for `localePath`. */
+export function stripLocale(pathname: string): string {
+  const path = pathname.slice(BASE_PATH.length);
   const [, first, ...rest] = path.split('/');
   return isLocale(first) && first !== DEFAULT_LOCALE ? `/${rest.join('/')}` : path;
 }
