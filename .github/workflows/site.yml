@@ -81,9 +81,8 @@ jobs:
           rm -rf "pages/$SITE_DIR"
           cp -R site "pages/$SITE_DIR"
           cd pages
-          # Read only at the host's root, not in a site's folder.
-          mv "$SITE_DIR/robots.txt" .
-          # The root's 404.html is PAGES_REPO's own, shared by its sites.
+          # Read only at the host's root, where 404.html is PAGES_REPO's own,
+          # shared by its sites (robots.txt too).
           rm "$SITE_DIR/404.html"
           # Serve the files as they are: Jekyll would drop _astro/.
           touch .nojekyll
