@@ -1,6 +1,7 @@
 ---
-// GitHub Pages serves this for any address that has no page (site.yml puts it
-// at the root of the publishing repository, the only place it's read from).
+// Shown by the dev server and the preview only. GitHub Pages reads 404.html at
+// the host's root alone, where the publishing repository has its own, shared by
+// every site there: site.yml leaves this one out.
 import { DEFAULT_LOCALE, localePath } from '@i18n/config';
 import { useTranslations } from '@i18n/ui';
 import Page from '@layouts/Page.astro';

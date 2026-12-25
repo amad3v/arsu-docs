@@ -51,7 +51,7 @@ The site uses only web features that [Baseline](https://web.dev/baseline) calls 
 This repository holds the source; GitHub Pages serves the site from another one, [`amad3v/amad3v.github.io`](https://github.com/amad3v/amad3v.github.io), which only ever receives the built files. `.github/workflows/site.yml` does both parts:
 
 1. **Build**, for every push and pull request: the checks above, then `pnpm build`.
-2. **Publish**, from `main` only and if the build passed: replaces the `arsu/` folder of the publishing repository with `dist/`, and puts `404.html` and `robots.txt` at its root, the only place they're read from.
+2. **Publish**, from `main` only and if the build passed: replaces the `arsu/` folder of the publishing repository with `dist/`, and puts `robots.txt` at its root, the only place it's read from. The root's `404.html` is that repository's own, shared by every site there, so this site's isn't published.
 
 The publish job pushes with a deploy key that can write to the publishing repository and nothing else: the secret `PAGES_DEPLOY_KEY` of the `pages` environment, which only `main` can use.
 
